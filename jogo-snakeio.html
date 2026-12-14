@@ -1,0 +1,4003 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NectarSnake.io - Arena Bioluminosa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --panel-bg: rgba(13, 20, 36, 0.88);
+            --panel-border: rgba(88, 214, 141, 0.28);
+            --accent-green: #2ecc71;
+            --accent-emerald: #10b981;
+            --accent-gold: #f59e0b;
+            --accent-cyan: #06b6d4;
+            --accent-pink: #ec4899;
+            --accent-danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-main);
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            cursor: crosshair;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 22px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2ecc71, #059669);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4), inset 0 2px 2px rgba(255,255,255,0.3);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4), inset 0 2px 2px rgba(255,255,255,0.35);
+        }
+
+        .btn-cyan {
+            background: linear-gradient(135deg, #22d3ee, #0284c7);
+            box-shadow: 0 6px 18px rgba(6, 182, 212, 0.35), inset 0 2px 2px rgba(255,255,255,0.3);
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, #c084fc, #7e22ce);
+            box-shadow: 0 6px 18px rgba(168, 85, 247, 0.35), inset 0 2px 2px rgba(255,255,255,0.3);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+        }
+
+        .overlay-screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(11, 22, 42, 0.72) 0%, rgba(5, 9, 18, 0.92) 100%);
+            backdrop-filter: blur(8px);
+            z-index: 20;
+            padding: 16px;
+        }
+
+        .lobby-card {
+            width: 100%;
+            max-width: 860px;
+            max-height: 92vh;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 26px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(16, 185, 129, 0.12);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.94) translateY(14px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .lobby-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2ecc71, #06b6d4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.45);
+        }
+
+        .brand h1 {
+            font-size: 1.65rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #4ade80, #22d3ee, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: block;
+            margin-top: -2px;
+        }
+
+        .currencies {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .currency-pill {
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .currency-pill.level-pill {
+            border-color: rgba(34, 211, 238, 0.4);
+            color: #67e8f9;
+        }
+
+        .currency-pill.coin-pill {
+            border-color: rgba(251, 191, 36, 0.4);
+            color: #fcd34d;
+        }
+
+        .currency-pill.key-pill {
+            border-color: rgba(236, 72, 153, 0.4);
+            color: #f9a8d4;
+        }
+
+        .lobby-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 12px 24px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 10px 16px;
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .tab-btn.active {
+            color: #4ade80;
+            background: rgba(46, 204, 113, 0.12);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background: #4ade80;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .badge-dot {
+            background: #ef4444;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 1px 6px;
+            border-radius: 99px;
+            font-weight: 800;
+        }
+
+        .lobby-body {
+            padding: 22px 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .play-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 22px;
+            align-items: center;
+        }
+
+        @media (max-width: 720px) {
+            .play-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .nick-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.14);
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .nick-input:focus {
+            border-color: #2ecc71;
+            box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.2);
+        }
+
+        .play-btn-large {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+            margin-top: 6px;
+        }
+
+        .tips-box {
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .tips-box strong {
+            color: #e2e8f0;
+        }
+
+        .preview-card {
+            background: radial-gradient(circle at center, rgba(16, 185, 129, 0.14), rgba(0, 0, 0, 0.4));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        #skinPreviewCanvas {
+            width: 100%;
+            height: 150px;
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        .xp-bar-wrap {
+            margin-top: 12px;
+            text-align: left;
+        }
+
+        .xp-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #06b6d4, #4ade80);
+            border-radius: 99px;
+            transition: width 0.35s ease;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 14px;
+        }
+
+        .item-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .item-card:hover {
+            border-color: rgba(74, 222, 128, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .item-card.equipped {
+            border-color: #4ade80;
+            background: rgba(46, 204, 113, 0.1);
+            box-shadow: 0 0 18px rgba(46, 204, 113, 0.18);
+        }
+
+        .item-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .item-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .item-title {
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .item-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        .level-dots {
+            display: flex;
+            gap: 5px;
+            margin-top: 4px;
+        }
+
+        .level-dot {
+            flex: 1;
+            height: 6px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .level-dot.filled {
+            background: linear-gradient(90deg, #4ade80, #22d3ee);
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.5);
+        }
+
+        .skin-swatch {
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .swatch-seg {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-left: -8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }
+
+        .swatch-seg:first-child {
+            margin-left: 0;
+        }
+
+        .skins-subtabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .subtab-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .subtab-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-muted);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 8px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .subtab-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .subtab-btn.active {
+            background: linear-gradient(135deg, #2ecc71, #059669);
+            border-color: #4ade80;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+        }
+
+        .cat-filter-btn {
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 5px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .cat-filter-btn.active {
+            background: rgba(34, 211, 238, 0.22);
+            border-color: #22d3ee;
+            color: #67e8f9;
+        }
+
+        .head-preview-wrap {
+            height: 76px;
+            border-radius: 12px;
+            background: radial-gradient(circle at center, rgba(16, 185, 129, 0.16), rgba(0, 0, 0, 0.45));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .head-cat-tag {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 2px 7px;
+            border-radius: 99px;
+            background: rgba(0, 0, 0, 0.55);
+            color: #cbd5e1;
+        }
+
+        .skins-live-preview {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(74, 222, 128, 0.22);
+            border-radius: 16px;
+            padding: 8px 14px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        #activePowerupsHud {
+            position: absolute;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 12;
+            max-width: 92vw;
+        }
+
+        .pu-badge {
+            background: rgba(10, 16, 30, 0.86);
+            backdrop-filter: blur(8px);
+            border-radius: 14px;
+            padding: 7px 12px;
+            min-width: 155px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            animation: popIn 0.25s ease;
+        }
+
+        .pu-badge-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .pu-bar-track {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .pu-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.12s linear;
+        }
+
+        #powerupBanner {
+            position: absolute;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pu-alert {
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 0.95rem;
+            letter-spacing: 0.4px;
+            color: #fff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            animation: popIn 0.25s ease;
+        }
+
+        .chest-stage {
+            text-align: center;
+            padding: 18px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .chest-visual {
+            width: 140px;
+            height: 140px;
+            border-radius: 30px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.25), rgba(13, 20, 36, 0.6));
+            border: 2px solid rgba(251, 191, 36, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.5rem;
+            box-shadow: 0 0 40px rgba(245, 158, 11, 0.28);
+            transition: transform 0.3s;
+        }
+
+        .chest-visual.shaking {
+            animation: chestShake 0.55s ease-in-out infinite;
+        }
+
+        @keyframes chestShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-8deg) scale(1.06); }
+            75% { transform: rotate(8deg) scale(1.06); }
+        }
+
+        .chest-reward-box {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            border-radius: 16px;
+            padding: 14px 22px;
+            font-weight: 700;
+            color: #ecfdf5;
+            animation: popIn 0.3s ease;
+        }
+
+        #hud {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-top-left {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hud-panel {
+            background: rgba(10, 16, 30, 0.72);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 10px 14px;
+            pointer-events: auto;
+        }
+
+        .hud-stats-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .stat-chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hud-mission-box {
+            max-width: 260px;
+            font-size: 0.8rem;
+        }
+
+        .hud-mission-title {
+            color: #94a3b8;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .hud-top-right {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .leaderboard {
+            width: 220px;
+            font-size: 0.82rem;
+        }
+
+        .leaderboard h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #fbbf24;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .lb-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 6px;
+            border-radius: 6px;
+            margin-bottom: 2px;
+        }
+
+        .lb-row.me {
+            background: rgba(46, 204, 113, 0.25);
+            color: #4ade80;
+            font-weight: 800;
+        }
+
+        .lb-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 135px;
+        }
+
+        #killFeed {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .kill-msg {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 5px 14px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            animation: fadeSlideDown 0.25s ease;
+            white-space: nowrap;
+        }
+
+        @keyframes fadeSlideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .mute-btn {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            z-index: 30;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: rgba(13, 20, 36, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, background 0.2s;
+            pointer-events: auto;
+        }
+
+        .mute-btn:hover {
+            transform: scale(1.08);
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        #minimapWrap {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            background: rgba(7, 11, 20, 0.78);
+            border: 2px solid rgba(74, 222, 128, 0.35);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        #minimapCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #mobileBoostBtn {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: auto;
+            padding: 14px 28px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.88), rgba(234, 88, 12, 0.88));
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            font-weight: 900;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        #mobileBoostBtn.boosting {
+            transform: translateX(-50%) scale(0.94);
+            box-shadow: 0 0 28px rgba(251, 191, 36, 0.85);
+        }
+
+        .gameover-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--panel-bg);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 26px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+            animation: popIn 0.35s ease;
+        }
+
+        .gameover-title {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #f87171;
+            margin-bottom: 4px;
+        }
+
+        .gameover-sub {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .stat-box-val {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .stat-box-lbl {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .gameover-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        #toastContainer {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: rgba(16, 185, 129, 0.95);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            animation: popIn 0.25s ease;
+        }
+
+        @media (max-width: 640px) {
+            .leaderboard { width: 155px; font-size: 0.74rem; }
+            #minimapWrap { width: 96px; height: 96px; }
+            .hud-stats-row { gap: 8px; font-size: 0.82rem; }
+            .lobby-header { padding: 14px 16px; }
+            .lobby-body { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas Principal da Arena -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Botão Global de Som -->
+    <button id="muteBtn" class="mute-btn" title="Ligar/Desligar Som">🔊</button>
+
+    <!-- Container de Notificações (Toast) -->
+    <div id="toastContainer"></div>
+
+    <!-- HUD durante a partida -->
+    <div id="hud" class="hidden">
+        <div class="hud-top-left">
+            <div class="hud-panel">
+                <div class="hud-stats-row">
+                    <div class="stat-chip" title="Massa Atual">🐍 <span id="hudMass">100</span></div>
+                    <div class="stat-chip" title="Eliminações">💀 <span id="hudKills">0</span></div>
+                    <div class="stat-chip" title="Chaves na Partida">🔑 <span id="hudKeys">0</span></div>
+                </div>
+            </div>
+            <div id="hudMissionBox" class="hud-panel hud-mission-box">
+                <div class="hud-mission-title">
+                    <span id="hudMissionText">Missão ativa...</span>
+                    <span id="hudMissionProg">0/0</span>
+                </div>
+                <div class="progress-track" style="height: 7px;">
+                    <div id="hudMissionBar" class="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="killFeed"></div>
+        <div id="powerupBanner"></div>
+
+        <div class="hud-top-right">
+            <div class="hud-panel leaderboard">
+                <h3>🏆 Ranking <span id="hudRankPos" style="color:#4ade80;">#1</span></h3>
+                <div id="leaderboardList"></div>
+            </div>
+        </div>
+
+        <div id="activePowerupsHud"></div>
+        <button id="mobileBoostBtn">⚡ IMPULSO</button>
+
+        <div id="minimapWrap">
+            <canvas id="minimapCanvas" width="140" height="140"></canvas>
+        </div>
+    </div>
+
+    <!-- Menu Inicial (Lobby) -->
+    <div id="lobbyScreen" class="overlay-screen">
+        <div class="lobby-card">
+            <div class="lobby-header">
+                <div class="brand">
+                    <div class="brand-logo">🐍</div>
+                    <div>
+                        <h1>NectarSnake.io</h1>
+                        <span>Arena Bioluminosa • Evolua e Domine</span>
+                    </div>
+                </div>
+                <div class="currencies">
+                    <div class="currency-pill level-pill" title="Nível do Jogador">⭐ Nv. <span id="uiLevel">1</span></div>
+                    <div class="currency-pill coin-pill" title="Moedas">🪙 <span id="uiCoins">0</span></div>
+                    <div class="currency-pill key-pill" title="Chaves Douradas">🔑 <span id="uiKeys">0</span></div>
+                </div>
+            </div>
+
+            <div class="lobby-tabs">
+                <button class="tab-btn active" data-tab="play">🎮 Jogar</button>
+                <button class="tab-btn" data-tab="upgrades">⚡ Habilidades</button>
+                <button class="tab-btn" data-tab="skins">🎨 Skins</button>
+                <button class="tab-btn" data-tab="missions">📜 Missões <span id="missionBadge" class="badge-dot hidden">!</span></button>
+                <button class="tab-btn" data-tab="chests">🧰 Baús <span id="chestBadge" class="badge-dot hidden">1</span></button>
+            </div>
+
+            <div class="lobby-body">
+                <!-- Aba Jogar -->
+                <div id="tab-play" class="tab-content">
+                    <div class="play-grid">
+                        <div>
+                            <div class="input-group">
+                                <label for="nicknameInput">Apelido na Arena</label>
+                                <input type="text" id="nicknameInput" class="nick-input" maxlength="16" placeholder="Digite seu nome..." value="Caçador">
+                            </div>
+                            <button id="startGameBtn" class="btn btn-primary play-btn-large">▶ ENTRAR NA ARENA</button>
+                            <div class="tips-box">
+                                <strong>Como jogar:</strong> Mova o <strong>mouse</strong> (ou arraste o dedo) para guiar sua cobra. Segure <strong>Clique Esquerdo</strong>, <strong>Espaço</strong> ou o botão <strong>Impulso</strong> para acelerar.<br>
+                                Devore <strong>Néctar</strong>, cace <strong>Besouros</strong> e colete <strong>Bônus Raros</strong> (🧪 2.5x Massa, ⚡ Turbo Livre, 🌀 Curva Ágil) para dominar a arena!
+                            </div>
+                        </div>
+                        <div class="preview-card">
+                            <canvas id="skinPreviewCanvas" width="280" height="150"></canvas>
+                            <div id="previewSkinName" style="font-weight: 800; font-size: 1.05rem; color: #4ade80;">Víbora Esmeralda</div>
+                            <div id="previewHeadName" style="font-size: 0.82rem; color: #94a3b8; margin-top: 2px;">Cabeça: Víbora Real</div>
+                            <div class="xp-bar-wrap">
+                                <div class="xp-bar-label">
+                                    <span>Experiência (XP)</span>
+                                    <span id="uiXpText">0 / 120</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div id="uiXpBar" class="progress-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Habilidades -->
+                <div id="tab-upgrades" class="tab-content hidden">
+                    <div id="upgradesGrid" class="cards-grid"></div>
+                </div>
+
+                <!-- Aba Skins -->
+                <div id="tab-skins" class="tab-content hidden">
+                    <div class="skins-live-preview">
+                        <canvas id="skinsComboCanvas" width="220" height="72" style="width:220px;height:72px;display:block;"></canvas>
+                        <div style="flex:1; min-width: 160px;">
+                            <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Visual Equipado</div>
+                            <div id="comboSummaryText" style="font-weight:800; font-size:1rem; color:#4ade80;">Víbora Esmeralda + Víbora Real</div>
+                        </div>
+                    </div>
+                    <div class="skins-subtabs">
+                        <div class="subtab-group">
+                            <button class="subtab-btn active" data-skintab="bodies">🎨 Corpo / Padrão</button>
+                            <button class="subtab-btn" data-skintab="heads">🐲 Cabeças</button>
+                        </div>
+                        <div id="headCatFilters" class="subtab-group hidden">
+                            <button class="cat-filter-btn active" data-cat="all">Todas</button>
+                            <button class="cat-filter-btn" data-cat="realistic">Realistas</button>
+                            <button class="cat-filter-btn" data-cat="animal">Animais</button>
+                            <button class="cat-filter-btn" data-cat="human">Pessoas</button>
+                            <button class="cat-filter-btn" data-cat="monster">Monstros</button>
+                        </div>
+                    </div>
+                    <div id="skinsGrid" class="cards-grid"></div>
+                </div>
+
+                <!-- Aba Missões -->
+                <div id="tab-missions" class="tab-content hidden">
+                    <div id="missionsGrid" class="cards-grid"></div>
+                </div>
+
+                <!-- Aba Baús -->
+                <div id="tab-chests" class="tab-content hidden">
+                    <div class="chest-stage">
+                        <div id="chestVisual" class="chest-visual">🧰</div>
+                        <div>
+                            <h2 style="font-size: 1.4rem; margin-bottom: 4px;">Baú do Néctar Dourado</h2>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">Use <strong>1 Chave Dourada 🔑</strong> para abrir e ganhar Moedas, XP bônus ou desbloquear Corpos e Cabeças raras!</p>
+                        </div>
+                        <div id="chestRewardBox" class="chest-reward-box hidden"></div>
+                        <button id="openChestBtn" class="btn btn-gold" style="padding: 14px 32px; font-size: 1.1rem;">🔑 ABRIR BAÚ (1 Chave)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Fim de Partida (Game Over) -->
+    <div id="gameOverScreen" class="overlay-screen hidden">
+        <div class="gameover-card">
+            <div class="gameover-title">Fim de Partida!</div>
+            <div id="gameOverReason" class="gameover-sub">Você colidiu com outro jogador.</div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div id="goMass" class="stat-box-val" style="color: #4ade80;">0</div>
+                    <div class="stat-box-lbl">Massa Máxima</div>
+                </div>
+                <div class="stat-box">
+                    <div id="goRank" class="stat-box-val" style="color: #fbbf24;">#1</div>
+                    <div class="stat-box-lbl">Melhor Posição</div>
+                </div>
+                <div class="stat-box">
+                    <div id="goKills" class="stat-box-val" style="color: #f87171;">0</div>
+                    <div class="stat-box-lbl">Eliminações</div>
+                </div>
+                <div class="stat-box">
+                    <div id="goBeetles" class="stat-box-val" style="color: #22d3ee;">0</div>
+                    <div class="stat-box-lbl">Besouros</div>
+                </div>
+                <div class="stat-box">
+                    <div id="goCoins" class="stat-box-val" style="color: #fcd34d;">+0 🪙</div>
+                    <div class="stat-box-lbl">Moedas Ganhas</div>
+                </div>
+                <div class="stat-box">
+                    <div id="goKeys" class="stat-box-val" style="color: #f9a8d4;">+0 🔑</div>
+                    <div class="stat-box-lbl">Chaves Coletadas</div>
+                </div>
+            </div>
+            <div class="gameover-actions">
+                <button id="playAgainBtn" class="btn btn-primary" style="flex: 1;">🔄 Jogar Novamente</button>
+                <button id="backToLobbyBtn" class="btn btn-ghost" style="flex: 1;">🏠 Lobby & Loja</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /**
+     * ============================================================================
+     * NECTARSNAKE.IO - MOTOR COMPLETO DE JOGO ARENA .IO
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. SISTEMA DE ÁUDIO SINTETIZADO (Web Audio API)
+    // ----------------------------------------------------------------------------
+    class SoundEngine {
+        constructor() {
+            this.ctx = null;
+            this.muted = localStorage.getItem('nectarsnake_muted') === 'true';
+            this.boostOsc = null;
+            this.boostGain = null;
+        }
+
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        }
+
+        toggleMute() {
+            this.muted = !this.muted;
+            localStorage.setItem('nectarsnake_muted', this.muted);
+            if (this.muted) this.stopBoostSound();
+            return this.muted;
+        }
+
+        playTone(freq, type, duration, volume = 0.12, slideTo = null) {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) {
+                osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+            }
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        playNectar() {
+            const pitch = 520 + Math.random() * 240;
+            this.playTone(pitch, 'sine', 0.09, 0.06, pitch * 1.25);
+        }
+
+        playBeetle() {
+            this.playTone(440, 'triangle', 0.12, 0.14, 880);
+            setTimeout(() => this.playTone(660, 'sine', 0.16, 0.12, 1180), 65);
+        }
+
+        playKey() {
+            this.playTone(784, 'sine', 0.12, 0.14);
+            setTimeout(() => this.playTone(1046, 'sine', 0.15, 0.14), 80);
+            setTimeout(() => this.playTone(1568, 'triangle', 0.25, 0.14), 160);
+        }
+
+        playKill() {
+            this.playTone(180, 'sawtooth', 0.22, 0.14, 65);
+            setTimeout(() => this.playTone(520, 'triangle', 0.18, 0.12, 820), 90);
+        }
+
+        playDeath() {
+            this.playTone(260, 'sawtooth', 0.4, 0.18, 55);
+            this.playTone(140, 'square', 0.45, 0.12, 40);
+        }
+
+        playChest() {
+            const notes = [523, 659, 784, 1046, 1318];
+            notes.forEach((n, i) => {
+                setTimeout(() => this.playTone(n, 'triangle', 0.18, 0.14), i * 85);
+            });
+        }
+
+        playUpgrade() {
+            this.playTone(480, 'sine', 0.1, 0.12, 720);
+            setTimeout(() => this.playTone(720, 'sine', 0.14, 0.12, 960), 80);
+        }
+
+        playPowerUp() {
+            this.playTone(587, 'triangle', 0.12, 0.15, 880);
+            setTimeout(() => this.playTone(880, 'sine', 0.14, 0.14, 1318), 75);
+            setTimeout(() => this.playTone(1318, 'triangle', 0.22, 0.14, 1760), 150);
+        }
+
+        startBoostSound() {
+            if (this.muted || this.boostOsc) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            this.boostOsc = this.ctx.createOscillator();
+            this.boostGain = this.ctx.createGain();
+            this.boostOsc.type = 'sine';
+            this.boostOsc.frequency.setValueAtTime(115, now);
+            this.boostGain.gain.setValueAtTime(0.001, now);
+            this.boostGain.gain.linearRampToValueAtTime(0.045, now + 0.15);
+            this.boostOsc.connect(this.boostGain);
+            this.boostGain.connect(this.ctx.destination);
+            this.boostOsc.start(now);
+        }
+
+        stopBoostSound() {
+            if (this.boostOsc && this.ctx) {
+                try {
+                    const now = this.ctx.currentTime;
+                    this.boostGain.gain.cancelScheduledValues(now);
+                    this.boostGain.gain.setValueAtTime(this.boostGain.gain.value, now);
+                    this.boostGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    this.boostOsc.stop(now + 0.12);
+                } catch (e) {}
+            }
+            this.boostOsc = null;
+            this.boostGain = null;
+        }
+    }
+
+    const sound = new SoundEngine();
+
+    // ----------------------------------------------------------------------------
+    // 2. CATÁLOGO DE SKINS (CORPOS), CABEÇAS, POWER-UPS E HABILIDADES
+    // ----------------------------------------------------------------------------
+    const SKINS = [
+        {
+            id: 'emerald',
+            name: 'Víbora Esmeralda',
+            desc: 'Escamas verdes bioluminosas com brilho de floresta.',
+            price: 0,
+            colors: ['#2ecc71', '#1e8449', '#27ae60', '#58d68d'],
+            pattern: 'scales',
+            glow: '#4ade80',
+            eyeColor: '#fde047'
+        },
+        {
+            id: 'royal',
+            name: 'Naja Dourada',
+            desc: 'Escamas de ouro maciço intercaladas com ônix.',
+            price: 350,
+            colors: ['#fbbf24', '#b45309', '#1e293b', '#fcd34d'],
+            pattern: 'ring',
+            glow: '#fbbf24',
+            eyeColor: '#38bdf8'
+        },
+        {
+            id: 'coral',
+            name: 'Coral Real',
+            desc: 'Anéis vibrantes em escarlate, obsidiana e marfim.',
+            price: 300,
+            colors: ['#ef4444', '#ef4444', '#0f172a', '#fef3c7', '#0f172a'],
+            pattern: 'ring',
+            glow: '#f87171',
+            eyeColor: '#ffffff'
+        },
+        {
+            id: 'mamba',
+            name: 'Mamba Negra',
+            desc: 'Escamas grafite metálicas com reflexo esmeralda sombrio.',
+            price: 500,
+            colors: ['#1e293b', '#0f172a', '#334155', '#10b981'],
+            pattern: 'scales',
+            glow: '#34d399',
+            eyeColor: '#4ade80'
+        },
+        {
+            id: 'ruby',
+            name: 'Dragão Rubi',
+            desc: 'Fogo carmesim blindado com reflexos incandescentes.',
+            price: 600,
+            colors: ['#dc2626', '#991b1b', '#f97316', '#fbbf24'],
+            pattern: 'scales',
+            glow: '#f97316',
+            eyeColor: '#fde047'
+        },
+        {
+            id: 'neon',
+            name: 'Ciber-Neon',
+            desc: 'Pulsa em ciano elétrico e magenta cibernético.',
+            price: 450,
+            colors: ['#06b6d4', '#22d3ee', '#ec4899', '#a855f7'],
+            pattern: 'pulse',
+            glow: '#22d3ee',
+            eyeColor: '#fef08a'
+        },
+        {
+            id: 'arctic',
+            name: 'Gelo Ártico',
+            desc: 'Cristais glaciais translúcidos de frio extremo.',
+            price: 550,
+            colors: ['#e0f2fe', '#7dd3fc', '#0284c7', '#38bdf8'],
+            pattern: 'scales',
+            glow: '#7dd3fc',
+            eyeColor: '#0f172a'
+        },
+        {
+            id: 'galaxy',
+            name: 'Galáxia Cósmica',
+            desc: 'Nebulosa estrelada com brilho violeta profundo.',
+            price: 950,
+            colors: ['#4f46e5', '#7c3aed', '#d946ef', '#38bdf8'],
+            pattern: 'pulse',
+            glow: '#c084fc',
+            eyeColor: '#ffffff'
+        }
+    ];
+
+    const HEADS = [
+        // REALISTAS
+        { id: 'viper_real', name: 'Víbora Real', category: 'realistic', catLabel: 'Realista', price: 0, desc: 'Cabeça triangular de réptil com escamas, narinas e pupila em fenda.' },
+        { id: 'naja_real', name: 'Naja Realista', category: 'realistic', catLabel: 'Realista', price: 320, desc: 'Capelo lateral aberto imponente e escamas detalhadas.' },
+        { id: 'python_albino', name: 'Píton Albina', category: 'realistic', catLabel: 'Realista', price: 420, desc: 'Escamas peroladas suaves com olhos rubi realistas.' },
+        // ANIMAIS
+        { id: 'shark', name: 'Tubarão Branco', category: 'animal', catLabel: 'Animal', price: 480, desc: 'Focinho hidrodinâmico, guelras laterais e fileira de dentes.' },
+        { id: 'wolf', name: 'Lobo Alfa', category: 'animal', catLabel: 'Animal', price: 520, desc: 'Orelhas pontudas, pelagem estilizada e olhos âmbar ferozes.' },
+        { id: 'dragon', name: 'Dragão Ancestral', category: 'animal', catLabel: 'Animal', price: 780, desc: 'Chifres curvados, placas blindadas e olhos incandescentes.' },
+        { id: 'eagle', name: 'Águia Real', category: 'animal', catLabel: 'Animal', price: 560, desc: 'Bico curvo dourado e penas faciais de predador.' },
+        // PESSOAS
+        { id: 'ninja', name: 'Ninja Sombrio', category: 'human', catLabel: 'Pessoa', price: 620, desc: 'Rosto humano com máscara ninja, bandana e olhar determinado.' },
+        { id: 'cyborg', name: 'Ciborgue', category: 'human', catLabel: 'Pessoa', price: 700, desc: 'Rosto metálico futurista com visor ocular neon.' },
+        { id: 'viking', name: 'Viking', category: 'human', catLabel: 'Pessoa', price: 650, desc: 'Guerreiro barbudo com elmo metálico de chifres.' },
+        // MONSTROS
+        { id: 'demon', name: 'Demônio Abissal', category: 'monster', catLabel: 'Monstro', price: 820, desc: 'Pele carmesim, chifres grandes, olhos flamejantes e presas.' },
+        { id: 'kraken', name: 'Alienígena Kraken', category: 'monster', catLabel: 'Monstro', price: 860, desc: 'Múltiplos olhos verdes brilhantes e mandíbulas alienígenas.' },
+        { id: 'skull', name: 'Caveira Espectral', category: 'monster', catLabel: 'Monstro', price: 900, desc: 'Crânio detalhado com órbitas brilhantes fantasmagóricas.' }
+    ];
+
+    const POWERUP_TYPES = {
+        growth: {
+            id: 'growth',
+            name: '2.5x MASSA',
+            banner: '🧪 CRESCIMENTO 2.5x ATIVADO!',
+            icon: '🧪',
+            color: '#4ade80',
+            glow: '#fbbf24',
+            duration: 12
+        },
+        turbo: {
+            id: 'turbo',
+            name: 'TURBO LIVRE',
+            banner: '⚡ TURBO SEM ENERGIA ATIVADO!',
+            icon: '⚡',
+            color: '#22d3ee',
+            glow: '#38bdf8',
+            duration: 10
+        },
+        agile: {
+            id: 'agile',
+            name: 'CURVA ÁGIL',
+            banner: '🌀 CURVA EM ÂNGULO FECHADO ATIVADA!',
+            icon: '🌀',
+            color: '#e879f9',
+            glow: '#d946ef',
+            duration: 12
+        }
+    };
+
+    const UPGRADES = [
+        {
+            id: 'magnet',
+            name: 'Ímã de Néctar',
+            icon: '🧲',
+            desc: 'Aumenta o raio de atração de néctar e energia ao redor da cabeça.',
+            maxLevel: 5,
+            baseCost: 120,
+            costMult: 1.75
+        },
+        {
+            id: 'boost',
+            name: 'Impulso Eficiente',
+            icon: '⚡',
+            desc: 'Aumenta a velocidade do impulso e reduz o consumo de massa.',
+            maxLevel: 5,
+            baseCost: 140,
+            costMult: 1.75
+        },
+        {
+            id: 'vision',
+            name: 'Visão Expandida',
+            icon: '👁️',
+            desc: 'Afasta a câmera para enxergar inimigos e besouros mais longe.',
+            maxLevel: 5,
+            baseCost: 150,
+            costMult: 1.8
+        },
+        {
+            id: 'startMass',
+            name: 'Massa Inicial',
+            icon: '🧬',
+            desc: 'Comece cada partida já maior e mais resistente na arena.',
+            maxLevel: 5,
+            baseCost: 130,
+            costMult: 1.75
+        }
+    ];
+
+    const BOT_NAMES = [
+        'ViperX', 'SerpenteBR', 'NéctarKing', 'Sombra', 'Draco', 'FúriaVerde',
+        'CobraKai', 'MambaNegra', 'JiboiaPro', 'Lumina', 'Venom', 'Estrela',
+        'Trovão', 'Sucuri', 'Relâmpago', 'Predador', 'Cascavel', 'Safira',
+        'Fênix', 'Espectro', 'Titã', 'Nêmesis', 'GeloPuro', 'Solaris'
+    ];
+
+    // ----------------------------------------------------------------------------
+    // 3. SISTEMA DE PROGRESSÃO, MISSÕES E PERSISTÊNCIA (localStorage)
+    // ----------------------------------------------------------------------------
+    const SAVE_KEY = 'nectarsnake_save_v1';
+
+    function createDefaultSave() {
+        return {
+            nickname: 'Caçador',
+            coins: 150,
+            keys: 1,
+            xp: 0,
+            level: 1,
+            equippedSkin: 'emerald',
+            unlockedSkins: ['emerald'],
+            equippedHead: 'viper_real',
+            unlockedHeads: ['viper_real'],
+            upgrades: {
+                magnet: 0,
+                boost: 0,
+                vision: 0,
+                startMass: 0
+            },
+            missions: [
+                generateMission('nectar', 1),
+                generateMission('powerups', 1),
+                generateMission('kills', 1)
+            ]
+        };
+    }
+
+    function generateMission(forceType = null, level = 1) {
+        const types = ['nectar', 'kills', 'beetles', 'mass', 'powerups'];
+        const type = forceType || types[Math.floor(Math.random() * types.length)];
+        const mult = 1 + (level - 1) * 0.2;
+
+        if (type === 'nectar') {
+            const target = Math.round((120 + Math.random() * 80) * mult / 10) * 10;
+            return {
+                id: 'm_' + Date.now() + Math.random(),
+                type: 'nectar',
+                title: `Coletar ${target} de Néctar`,
+                target,
+                progress: 0,
+                rewardCoins: Math.round(90 * mult),
+                rewardKeys: 0
+            };
+        } else if (type === 'kills') {
+            const target = Math.max(1, Math.round((2 + Math.random() * 2) * (1 + (level - 1) * 0.1)));
+            return {
+                id: 'm_' + Date.now() + Math.random(),
+                type: 'kills',
+                title: `Eliminar ${target} cobras`,
+                target,
+                progress: 0,
+                rewardCoins: Math.round(140 * mult),
+                rewardKeys: 1
+            };
+        } else if (type === 'beetles') {
+            const target = Math.max(2, Math.round(3 * (1 + (level - 1) * 0.12)));
+            return {
+                id: 'm_' + Date.now() + Math.random(),
+                type: 'beetles',
+                title: `Capturar ${target} besouros`,
+                target,
+                progress: 0,
+                rewardCoins: Math.round(120 * mult),
+                rewardKeys: 1
+            };
+        } else if (type === 'powerups') {
+            const target = Math.max(2, Math.round(2 + (level - 1) * 0.35));
+            return {
+                id: 'm_' + Date.now() + Math.random(),
+                type: 'powerups',
+                title: `Coletar ${target} bônus raros`,
+                target,
+                progress: 0,
+                rewardCoins: Math.round(135 * mult),
+                rewardKeys: 1
+            };
+        } else {
+            const target = Math.round((550 + Math.random() * 350) * mult / 50) * 50;
+            return {
+                id: 'm_' + Date.now() + Math.random(),
+                type: 'mass',
+                title: `Atingir ${target} de massa`,
+                target,
+                progress: 0,
+                rewardCoins: Math.round(130 * mult),
+                rewardKeys: 0
+            };
+        }
+    }
+
+    let playerData = loadSave();
+
+    function loadSave() {
+        try {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (!raw) return createDefaultSave();
+            const parsed = JSON.parse(raw);
+            const merged = Object.assign(createDefaultSave(), parsed);
+            if (!Array.isArray(merged.unlockedSkins)) merged.unlockedSkins = ['emerald'];
+            if (!Array.isArray(merged.unlockedHeads)) merged.unlockedHeads = ['viper_real'];
+            if (!merged.equippedHead) merged.equippedHead = 'viper_real';
+            if (!merged.upgrades) merged.upgrades = { magnet: 0, boost: 0, vision: 0, startMass: 0 };
+            if (!Array.isArray(merged.missions) || merged.missions.length === 0) {
+                merged.missions = [
+                    generateMission('nectar', merged.level || 1),
+                    generateMission('powerups', merged.level || 1),
+                    generateMission('kills', merged.level || 1)
+                ];
+            }
+            return merged;
+        } catch (e) {
+            return createDefaultSave();
+        }
+    }
+
+    function saveData() {
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(playerData));
+        } catch (e) {}
+    }
+
+    function addXP(amount) {
+        playerData.xp += amount;
+        let needed = playerData.level * 120;
+        while (playerData.xp >= needed) {
+            playerData.xp -= needed;
+            playerData.level++;
+            playerData.coins += 100;
+            showToast(`⭐ Subiu para o Nível ${playerData.level}! (+100 🪙)`);
+            needed = playerData.level * 120;
+        }
+        saveData();
+    }
+
+    function updateMissionProgress(type, amount, isAbsolute = false) {
+        let changed = false;
+        for (const m of playerData.missions) {
+            if (m.type === type && m.progress < m.target) {
+                const prev = m.progress;
+                if (isAbsolute) {
+                    m.progress = Math.max(m.progress, Math.min(m.target, amount));
+                } else {
+                    m.progress = Math.min(m.target, m.progress + amount);
+                }
+                if (m.progress >= m.target && prev < m.target) {
+                    showToast(`📜 Missão Concluída: ${m.title}!`);
+                }
+                changed = true;
+            }
+        }
+        if (changed) saveData();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. CONSTANTES E UTILITÁRIOS MATEMÁTICOS
+    // ----------------------------------------------------------------------------
+    const ARENA_RADIUS = 2400;
+    const BOT_COUNT = 20;
+    const NECTAR_COUNT = 580;
+    const BEETLE_COUNT = 16;
+    const MAX_KEYS_ON_MAP = 3;
+    const MAX_POWERUPS_ON_MAP = 5;
+
+    const NECTAR_COLORS = ['#4ade80', '#22d3ee', '#fbbf24', '#f472b6', '#a78bfa', '#fb923c'];
+
+    function distSq(x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        return dx * dx + dy * dy;
+    }
+
+    function dist(x1, y1, x2, y2) {
+        return Math.hypot(x2 - x1, y2 - y1);
+    }
+
+    function lerp(a, b, t) {
+        return a + (b - a) * t;
+    }
+
+    function angleDiff(a, b) {
+        let d = b - a;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        return d;
+    }
+
+    function randomInArena(margin = 160) {
+        const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - margin);
+        const a = Math.random() * Math.PI * 2;
+        return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+    }
+
+    function escapeHTML(str) {
+        return String(str).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function showToast(msg) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. RENDERIZADOR REALISTA DE CABEÇAS (13 MODELOS)
+    // ----------------------------------------------------------------------------
+    function drawSnakeHead(ctx, x, y, angle, r, skin, headId, tongueOut = 0, eatGlow = 0, isLeader = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        const primary = skin.colors[0] || '#2ecc71';
+        const secondary = skin.colors[1] || '#1e8449';
+        const accent = skin.glow || '#4ade80';
+
+        // Língua bífida animada para répteis/dragão/monstros
+        const hasTongue = ['viper_real', 'naja_real', 'python_albino', 'dragon', 'demon'].includes(headId);
+        if (hasTongue && tongueOut > 0) {
+            const ext = Math.sin((tongueOut / 0.42) * Math.PI) * r * 0.95;
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = Math.max(1.8, r * 0.11);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(r * 0.85, 0);
+            ctx.lineTo(r * 0.85 + ext, 0);
+            ctx.lineTo(r * 0.85 + ext + r * 0.25, -r * 0.18);
+            ctx.moveTo(r * 0.85 + ext, 0);
+            ctx.lineTo(r * 0.85 + ext + r * 0.25, r * 0.18);
+            ctx.stroke();
+        }
+
+        // Brilho ao absorver néctar
+        if (eatGlow > 0.05) {
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.42, 0, Math.PI * 2);
+            ctx.fillStyle = accent + '44';
+            ctx.fill();
+        }
+
+        if (headId === 'naja_real') {
+            // Capelo lateral aberto da Naja
+            ctx.fillStyle = secondary;
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.18, 0, r * 0.88, r * 1.48, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Marcações em arco no capelo
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = Math.max(1.5, r * 0.12);
+            ctx.beginPath();
+            ctx.arc(-r * 0.22, -r * 0.65, r * 0.32, 0.3, Math.PI - 0.3);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(-r * 0.22, r * 0.65, r * 0.32, Math.PI + 0.3, Math.PI * 2 - 0.3);
+            ctx.stroke();
+
+            // Cabeça central
+            const g = ctx.createRadialGradient(r * 0.2, -r * 0.2, r * 0.1, 0, 0, r * 1.15);
+            g.addColorStop(0, primary);
+            g.addColorStop(1, secondary);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(r * 0.15, 0, r * 1.12, r * 0.88, 0, 0, Math.PI * 2);
+            ctx.fill();
+            drawReptileEyes(ctx, r, skin.eyeColor, true);
+
+        } else if (headId === 'python_albino') {
+            // Píton Albina perolada
+            const g = ctx.createRadialGradient(r * 0.25, -r * 0.25, r * 0.1, 0, 0, r * 1.2);
+            g.addColorStop(0, '#fffbeb');
+            g.addColorStop(0.65, '#fef3c7');
+            g.addColorStop(1, '#d97706');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(r * 0.12, 0, r * 1.16, r * 0.96, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(180,83,9,0.45)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Manchas suaves douradas
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.2, 0, r * 0.45, r * 0.32, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Olhos rubi
+            drawReptileEyes(ctx, r, '#ef4444', true);
+
+        } else if (headId === 'shark') {
+            // Tubarão Branco
+            const g = ctx.createLinearGradient(-r, 0, r * 1.3, 0);
+            g.addColorStop(0, '#475569');
+            g.addColorStop(0.55, '#94a3b8');
+            g.addColorStop(1, '#cbd5e1');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(r * 1.45, 0);
+            ctx.quadraticCurveTo(r * 0.6, -r * 1.05, -r * 0.85, -r * 0.92);
+            ctx.quadraticCurveTo(-r * 1.05, 0, -r * 0.85, r * 0.92);
+            ctx.quadraticCurveTo(r * 0.6, r * 1.05, r * 1.45, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Guelras laterais
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = Math.max(1.4, r * 0.09);
+            [-1, 1].forEach(side => {
+                for (let k = 0; k < 3; k++) {
+                    ctx.beginPath();
+                    ctx.moveTo(-r * (0.2 + k * 0.2), side * r * 0.62);
+                    ctx.lineTo(-r * (0.3 + k * 0.2), side * r * 0.85);
+                    ctx.stroke();
+                }
+            });
+
+            // Dentes frontais
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(r * 0.95, -r * 0.32);
+            ctx.lineTo(r * 1.15, -r * 0.16);
+            ctx.lineTo(r * 0.95, 0);
+            ctx.lineTo(r * 1.15, r * 0.16);
+            ctx.lineTo(r * 0.95, r * 0.32);
+            ctx.fill();
+
+            // Olhos negros ferozes
+            [-1, 1].forEach(side => {
+                ctx.fillStyle = '#020617';
+                ctx.beginPath();
+                ctx.ellipse(r * 0.42, side * r * 0.48, r * 0.18, r * 0.12, side * 0.25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(r * 0.48, side * r * 0.46, r * 0.05, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+        } else if (headId === 'wolf') {
+            // Orelhas pontudas do Lobo
+            [-1, 1].forEach(side => {
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.15, side * r * 0.65);
+                ctx.lineTo(-r * 0.95, side * r * 1.25);
+                ctx.lineTo(-r * 0.72, side * r * 0.45);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.28, side * r * 0.68);
+                ctx.lineTo(-r * 0.78, side * r * 1.06);
+                ctx.lineTo(-r * 0.65, side * r * 0.56);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // Cabeça cinza e focinho
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 1.05, r * 0.95, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Focinho claro + nariz escuro
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.ellipse(r * 0.55, 0, r * 0.62, r * 0.42, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(r * 1.06, 0, r * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Olhos âmbar
+            drawReptileEyes(ctx, r, '#f59e0b', false);
+
+        } else if (headId === 'dragon') {
+            // Chifres curvados do Dragão
+            [-1, 1].forEach(side => {
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.2, side * r * 0.55);
+                ctx.quadraticCurveTo(-r * 0.85, side * r * 1.15, -r * 1.35, side * r * 0.95);
+                ctx.quadraticCurveTo(-r * 0.85, side * r * 0.72, -r * 0.5, side * r * 0.35);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+            });
+
+            // Cabeça blindada angular
+            const g = ctx.createRadialGradient(r * 0.2, 0, r * 0.1, 0, 0, r * 1.25);
+            g.addColorStop(0, primary);
+            g.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(r * 1.32, -r * 0.32);
+            ctx.lineTo(r * 1.32, r * 0.32);
+            ctx.lineTo(r * 0.2, r * 0.96);
+            ctx.lineTo(-r * 0.85, r * 0.75);
+            ctx.lineTo(-r * 0.85, -r * 0.75);
+            ctx.lineTo(r * 0.2, -r * 0.96);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Narinas incandescentes
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath();
+            ctx.arc(r * 1.0, -r * 0.18, r * 0.09, 0, Math.PI * 2);
+            ctx.arc(r * 1.0, r * 0.18, r * 0.09, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawReptileEyes(ctx, r, '#fde047', true);
+
+        } else if (headId === 'eagle') {
+            // Cabeça emplumada branca
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.05, 0, r * 1.0, r * 0.95, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Bico curvo dourado
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(r * 0.65, -r * 0.42);
+            ctx.quadraticCurveTo(r * 1.52, 0, r * 0.65, r * 0.42);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Olhos ferozes com sobrancelha
+            drawReptileEyes(ctx, r, '#fde047', false);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = Math.max(2, r * 0.14);
+            ctx.beginPath();
+            ctx.moveTo(r * 0.12, -r * 0.68);
+            ctx.lineTo(r * 0.58, -r * 0.34);
+            ctx.moveTo(r * 0.12, r * 0.68);
+            ctx.lineTo(r * 0.58, r * 0.34);
+            ctx.stroke();
+
+        } else if (headId === 'ninja') {
+            // Capuz ninja preto
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Faixa vermelha na testa + pontas esvoaçantes
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-r * 0.4, -r * 1.02, r * 0.38, r * 2.04);
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.95, -r * 0.25);
+            ctx.lineTo(-r * 1.45, -r * 0.55);
+            ctx.lineTo(-r * 1.25, -r * 0.1);
+            ctx.closePath();
+            ctx.fill();
+
+            // Abertura dos olhos (pele)
+            ctx.fillStyle = '#f1c27d';
+            ctx.beginPath();
+            ctx.ellipse(r * 0.32, 0, r * 0.36, r * 0.72, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Olhos determinados
+            [-1, 1].forEach(side => {
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.ellipse(r * 0.36, side * r * 0.34, r * 0.17, r * 0.13, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(r * 0.42, side * r * 0.34, r * 0.08, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+        } else if (headId === 'cyborg') {
+            // Cabeça metálica futurista
+            const g = ctx.createLinearGradient(-r, -r, r, r);
+            g.addColorStop(0, '#334155');
+            g.addColorStop(0.5, '#94a3b8');
+            g.addColorStop(1, '#1e293b');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Metade rosto humano (lado superior)
+            ctx.fillStyle = '#e0ac69';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.98, -Math.PI * 0.85, 0);
+            ctx.lineTo(0, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Visor ocular neon ciano
+            ctx.fillStyle = '#06b6d4';
+            ctx.shadowColor = '#22d3ee';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.roundRect(r * 0.18, -r * 0.74, r * 0.42, r * 1.48, r * 0.16);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Linha de brilho do visor
+            ctx.fillStyle = '#ecfeff';
+            ctx.fillRect(r * 0.38, -r * 0.62, r * 0.1, r * 1.24);
+
+        } else if (headId === 'viking') {
+            // Chifres do elmo viking
+            [-1, 1].forEach(side => {
+                ctx.fillStyle = '#fef3c7';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.1, side * r * 0.85);
+                ctx.quadraticCurveTo(r * 0.1, side * r * 1.48, r * 0.62, side * r * 1.25);
+                ctx.quadraticCurveTo(r * 0.25, side * r * 1.05, r * 0.25, side * r * 0.75);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+            });
+
+            // Rosto + Barba ruiva à frente
+            ctx.fillStyle = '#f1c27d';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath();
+            ctx.arc(r * 0.35, 0, r * 0.78, -Math.PI * 0.42, Math.PI * 0.42);
+            ctx.fill();
+
+            // Elmo de aço na parte de trás
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.06, Math.PI * 0.55, Math.PI * 1.45);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Olhos azuis
+            [-1, 1].forEach(side => {
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(r * 0.26, side * r * 0.38, r * 0.18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.arc(r * 0.32, side * r * 0.38, r * 0.09, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+        } else if (headId === 'demon') {
+            // Chifres demoníacos grandes
+            [-1, 1].forEach(side => {
+                ctx.fillStyle = '#18181b';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.1, side * r * 0.65);
+                ctx.quadraticCurveTo(-r * 0.7, side * r * 1.45, r * 0.35, side * r * 1.45);
+                ctx.quadraticCurveTo(-r * 0.25, side * r * 1.0, -r * 0.35, side * r * 0.55);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // Rosto carmesim
+            const g = ctx.createRadialGradient(r * 0.2, 0, r * 0.1, 0, 0, r * 1.2);
+            g.addColorStop(0, '#ef4444');
+            g.addColorStop(1, '#7f1d1d');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(r * 0.08, 0, r * 1.12, r * 0.96, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Presas brancas
+            ctx.fillStyle = '#fff';
+            [-1, 1].forEach(side => {
+                ctx.beginPath();
+                ctx.moveTo(r * 0.92, side * r * 0.25);
+                ctx.lineTo(r * 1.28, side * r * 0.38);
+                ctx.lineTo(r * 0.96, side * r * 0.48);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // Olhos flamejantes
+            drawReptileEyes(ctx, r, '#fde047', true);
+
+        } else if (headId === 'kraken') {
+            // Tentáculos frontais/laterais
+            ctx.strokeStyle = '#7e22ce';
+            ctx.lineWidth = Math.max(2.2, r * 0.18);
+            ctx.lineCap = 'round';
+            [-1, 1].forEach(side => {
+                ctx.beginPath();
+                ctx.moveTo(r * 0.55, side * r * 0.45);
+                ctx.quadraticCurveTo(r * 1.15, side * r * 0.85, r * 1.38, side * r * 0.42);
+                ctx.stroke();
+            });
+
+            // Cabeça alienígena
+            const g = ctx.createRadialGradient(-r * 0.1, 0, r * 0.15, 0, 0, r * 1.25);
+            g.addColorStop(0, '#a855f7');
+            g.addColorStop(1, '#3b0764');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.05, 0, r * 1.15, r * 1.02, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 3 olhos verdes brilhantes
+            ctx.fillStyle = '#4ade80';
+            ctx.shadowColor = '#4ade80';
+            ctx.shadowBlur = 8;
+            const eyeCoords = [[r * 0.42, -r * 0.42, 0.2], [r * 0.42, r * 0.42, 0.2], [r * 0.58, 0, 0.16]];
+            for (const [ex, ey, er] of eyeCoords) {
+                ctx.beginPath();
+                ctx.arc(ex, ey, r * er, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+
+        } else if (headId === 'skull') {
+            // Crânio espectral
+            ctx.fillStyle = '#f1f5f9';
+            ctx.beginPath();
+            ctx.arc(-r * 0.08, 0, r * 1.04, 0, Math.PI * 2);
+            ctx.fill();
+            // Maxilar frontal
+            ctx.beginPath();
+            ctx.roundRect(r * 0.42, -r * 0.52, r * 0.72, r * 1.04, r * 0.22);
+            ctx.fill();
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Linhas dos dentes
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.4;
+            for (let d = -0.32; d <= 0.32; d += 0.21) {
+                ctx.beginPath();
+                ctx.moveTo(r * 0.78, r * d);
+                ctx.lineTo(r * 1.14, r * d);
+                ctx.stroke();
+            }
+
+            // Órbitas profundas com brilho ciano fantasmagórico
+            [-1, 1].forEach(side => {
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.ellipse(r * 0.24, side * r * 0.4, r * 0.28, r * 0.23, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#22d3ee';
+                ctx.shadowColor = '#22d3ee';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(r * 0.28, side * r * 0.4, r * 0.11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+
+        } else {
+            // Padrão: Víbora Real (viper_real) - formato triangular de serpente realista
+            const g = ctx.createRadialGradient(r * 0.2, -r * 0.2, r * 0.1, 0, 0, r * 1.3);
+            g.addColorStop(0, primary);
+            g.addColorStop(1, secondary);
+            ctx.fillStyle = g;
+
+            ctx.beginPath();
+            ctx.moveTo(r * 1.32, 0);
+            ctx.quadraticCurveTo(r * 0.8, -r * 0.95, -r * 0.48, -r * 1.04);
+            ctx.quadraticCurveTo(-r * 1.05, 0, -r * 0.48, r * 1.04);
+            ctx.quadraticCurveTo(r * 0.8, r * 0.95, r * 1.32, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.42)';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Placa de escama frontal
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+            ctx.beginPath();
+            ctx.moveTo(r * 0.65, 0);
+            ctx.lineTo(-r * 0.1, -r * 0.34);
+            ctx.lineTo(-r * 0.45, 0);
+            ctx.lineTo(-r * 0.1, r * 0.34);
+            ctx.closePath();
+            ctx.fill();
+
+            // Narinas
+            ctx.fillStyle = 'rgba(0,0,0,0.55)';
+            ctx.beginPath();
+            ctx.arc(r * 0.95, -r * 0.16, r * 0.06, 0, Math.PI * 2);
+            ctx.arc(r * 0.95, r * 0.16, r * 0.06, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawReptileEyes(ctx, r, skin.eyeColor, true);
+        }
+
+        // Coroa de líder #1
+        if (isLeader) {
+            ctx.rotate(-angle);
+            ctx.font = `${Math.round(r * 1.15)}px Outfit`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('👑', 0, -r * 1.15);
+        }
+
+        ctx.restore();
+    }
+
+    function drawReptileEyes(ctx, r, irisColor, slitPupil = true) {
+        [-1, 1].forEach(side => {
+            const ex = r * 0.32;
+            const ey = side * r * 0.48;
+            ctx.fillStyle = irisColor || '#fde047';
+            ctx.beginPath();
+            ctx.ellipse(ex, ey, r * 0.24, r * 0.19, side * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+
+            ctx.fillStyle = '#090d16';
+            if (slitPupil) {
+                ctx.beginPath();
+                ctx.ellipse(ex + r * 0.04, ey, r * 0.06, r * 0.16, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.arc(ex + r * 0.05, ey, r * 0.1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Reflexo especular
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex + r * 0.08, ey - r * 0.05, r * 0.05, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. CLASSES DE ENTIDADES (Néctar, Besouro, Chave, PowerUp, Partícula, Cobra)
+    // ----------------------------------------------------------------------------
+    class Nectar {
+        constructor(x, y, value = null, color = null, isDrop = false) {
+            this.x = x;
+            this.y = y;
+            this.value = value || (Math.random() < 0.15 ? 6 : 2.5);
+            this.color = color || NECTAR_COLORS[Math.floor(Math.random() * NECTAR_COLORS.length)];
+            this.isDrop = isDrop;
+            this.radius = isDrop ? Math.min(13, 6 + this.value * 0.45) : (this.value > 4 ? 7.5 : 4.8);
+            this.phase = Math.random() * Math.PI * 2;
+        }
+    }
+
+    class Beetle {
+        constructor() {
+            this.respawn();
+        }
+        respawn() {
+            const p = randomInArena(220);
+            this.x = p.x;
+            this.y = p.y;
+            this.angle = Math.random() * Math.PI * 2;
+            this.speed = 115;
+            this.radius = 16;
+            this.wingPhase = Math.random() * 10;
+            this.rare = Math.random() < 0.25;
+            this.turnTimer = 0;
+        }
+        update(dt, snakes) {
+            this.wingPhase += dt * 22;
+            this.turnTimer -= dt;
+
+            let threat = null;
+            let minD = 260;
+            for (const s of snakes) {
+                if (s.dead) continue;
+                const d = dist(this.x, this.y, s.x, s.y);
+                if (d < minD) {
+                    minD = d;
+                    threat = s;
+                }
+            }
+
+            if (threat) {
+                const fleeAngle = Math.atan2(this.y - threat.y, this.x - threat.x);
+                this.angle += angleDiff(this.angle, fleeAngle) * Math.min(1, dt * 7);
+                this.speed = 215;
+            } else {
+                this.speed = 110;
+                if (this.turnTimer <= 0) {
+                    this.angle += (Math.random() - 0.5) * 1.4;
+                    this.turnTimer = 0.8 + Math.random() * 1.5;
+                }
+            }
+
+            const dCenter = Math.hypot(this.x, this.y);
+            if (dCenter > ARENA_RADIUS - 140) {
+                const toCenter = Math.atan2(-this.y, -this.x);
+                this.angle += angleDiff(this.angle, toCenter) * dt * 6;
+            }
+
+            this.x += Math.cos(this.angle) * this.speed * dt;
+            this.y += Math.sin(this.angle) * this.speed * dt;
+        }
+    }
+
+    class GoldenKey {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+            this.radius = 18;
+            this.phase = Math.random() * Math.PI * 2;
+        }
+    }
+
+    class PowerUpOrb {
+        constructor(x, y, typeKey = null) {
+            const keys = Object.keys(POWERUP_TYPES);
+            const k = typeKey || keys[Math.floor(Math.random() * keys.length)];
+            this.type = k;
+            this.cfg = POWERUP_TYPES[k];
+            this.x = x;
+            this.y = y;
+            this.radius = 22;
+            this.phase = Math.random() * Math.PI * 2;
+        }
+    }
+
+    class FloatingText {
+        constructor(x, y, text, color) {
+            this.x = x;
+            this.y = y;
+            this.text = text;
+            this.color = color;
+            this.life = 0.85;
+            this.maxLife = 0.85;
+        }
+        update(dt) {
+            this.y -= 42 * dt;
+            this.life -= dt;
+        }
+    }
+
+    class Particle {
+        constructor(x, y, color, speed, size, life) {
+            const a = Math.random() * Math.PI * 2;
+            this.x = x;
+            this.y = y;
+            this.vx = Math.cos(a) * speed;
+            this.vy = Math.sin(a) * speed;
+            this.color = color;
+            this.size = size;
+            this.life = life;
+            this.maxLife = life;
+        }
+        update(dt) {
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+            this.vx *= 0.94;
+            this.vy *= 0.94;
+            this.life -= dt;
+        }
+    }
+
+    class Snake {
+        constructor({ name, skin, headId = 'viper_real', isPlayer = false, startMass = 100 }) {
+            const spawn = randomInArena(450);
+            this.x = spawn.x;
+            this.y = spawn.y;
+            this.angle = Math.random() * Math.PI * 2;
+            this.targetAngle = this.angle;
+            this.name = name;
+            this.skin = skin;
+            this.headId = headId;
+            this.isPlayer = isPlayer;
+            this.mass = startMass;
+            this.dead = false;
+            this.boosting = false;
+            this.boostDropTimer = 0;
+            this.kills = 0;
+
+            this.eatGlow = 0;
+            this.tongueTimer = 1 + Math.random() * 2.5;
+            this.tongueOut = 0;
+
+            this.buffs = { growth: 0, turbo: 0, agile: 0 };
+
+            this.segments = [];
+            const initCount = this.getTargetSegmentCount();
+            for (let i = 0; i < initCount; i++) {
+                this.segments.push({
+                    x: this.x - Math.cos(this.angle) * i * 7,
+                    y: this.y - Math.sin(this.angle) * i * 7
+                });
+            }
+
+            this.aiTimer = 0;
+            this.aiWanderAngle = this.angle;
+        }
+
+        getRadius() {
+            return Math.min(34, 11 + Math.pow(this.mass, 0.36) * 1.45);
+        }
+
+        getTargetSegmentCount() {
+            return Math.min(260, Math.max(12, Math.floor(10 + Math.pow(this.mass, 0.62) * 1.35)));
+        }
+
+        getSegmentSpacing() {
+            return this.getRadius() * 0.56;
+        }
+
+        getSpeed() {
+            const base = 185;
+            const hasTurbo = this.buffs.turbo > 0;
+            if (hasTurbo) {
+                const boostBonus = this.isPlayer ? (1 + playerData.upgrades.boost * 0.06) : 1;
+                return base * 1.85 * boostBonus;
+            }
+            if (this.boosting && this.mass > 45) {
+                const boostBonus = this.isPlayer ? (1 + playerData.upgrades.boost * 0.06) : 1;
+                return base * 1.72 * boostBonus;
+            }
+            return base;
+        }
+
+        getMagnetRadius() {
+            const base = this.getRadius() + 26;
+            if (this.isPlayer) {
+                return base + playerData.upgrades.magnet * 22;
+            }
+            return base + 12;
+        }
+
+        update(dt, game) {
+            if (this.dead) return;
+
+            if (!this.isPlayer) {
+                this.updateAI(dt, game);
+            }
+
+            for (const key of ['growth', 'turbo', 'agile']) {
+                if (this.buffs[key] > 0) {
+                    this.buffs[key] = Math.max(0, this.buffs[key] - dt);
+                }
+            }
+
+            if (this.eatGlow > 0) this.eatGlow = Math.max(0, this.eatGlow - dt * 2.6);
+            this.tongueTimer -= dt;
+            if (this.tongueTimer <= 0 || (this.boosting && this.tongueOut <= 0 && Math.random() < 0.06)) {
+                this.tongueOut = 0.42;
+                this.tongueTimer = 1.6 + Math.random() * 2.8;
+            }
+            if (this.tongueOut > 0) this.tongueOut = Math.max(0, this.tongueOut - dt);
+
+            const agileMult = this.buffs.agile > 0 ? 2.25 : 1;
+            const turnRate = Math.max(3.2, 6.2 - this.getRadius() * 0.075) * agileMult;
+            const diff = angleDiff(this.angle, this.targetAngle);
+            this.angle += Math.sign(diff) * Math.min(Math.abs(diff), turnRate * dt);
+
+            const hasTurbo = this.buffs.turbo > 0;
+            const canBoost = !hasTurbo && this.boosting && this.mass > 45;
+            const speed = this.getSpeed();
+
+            if (hasTurbo) {
+                this.boostDropTimer += dt;
+                if (this.boostDropTimer >= 0.08) {
+                    this.boostDropTimer = 0;
+                    const tail = this.segments[this.segments.length - 1];
+                    if (tail) {
+                        game.particles.push(new Particle(tail.x, tail.y, '#22d3ee', 65, 4, 0.32));
+                    }
+                }
+            } else if (canBoost) {
+                const eff = this.isPlayer ? (1 - playerData.upgrades.boost * 0.11) : 1;
+                const cost = 18 * eff * dt;
+                this.mass = Math.max(40, this.mass - cost);
+                this.boostDropTimer += dt;
+                if (this.boostDropTimer >= 0.14) {
+                    this.boostDropTimer = 0;
+                    const tail = this.segments[this.segments.length - 1];
+                    if (tail) {
+                        game.nectars.push(new Nectar(
+                            tail.x + (Math.random() - 0.5) * 10,
+                            tail.y + (Math.random() - 0.5) * 10,
+                            3.2,
+                            this.skin.glow,
+                            true
+                        ));
+                        game.particles.push(new Particle(tail.x, tail.y, this.skin.glow, 45, 3.5, 0.35));
+                    }
+                }
+            } else {
+                this.boosting = false;
+            }
+
+            this.x += Math.cos(this.angle) * speed * dt;
+            this.y += Math.sin(this.angle) * speed * dt;
+
+            const spacing = this.getSegmentSpacing();
+            this.segments[0].x = this.x;
+            this.segments[0].y = this.y;
+
+            for (let i = 1; i < this.segments.length; i++) {
+                const prev = this.segments[i - 1];
+                const curr = this.segments[i];
+                const dx = prev.x - curr.x;
+                const dy = prev.y - curr.y;
+                const d = Math.hypot(dx, dy);
+                if (d > spacing) {
+                    const ratio = (d - spacing) / d;
+                    curr.x += dx * ratio;
+                    curr.y += dy * ratio;
+                }
+            }
+
+            const targetLen = this.getTargetSegmentCount();
+            while (this.segments.length < targetLen) {
+                const last = this.segments[this.segments.length - 1];
+                this.segments.push({ x: last.x, y: last.y });
+            }
+            while (this.segments.length > targetLen && this.segments.length > 10) {
+                this.segments.pop();
+            }
+
+            if (Math.hypot(this.x, this.y) + this.getRadius() * 0.7 >= ARENA_RADIUS) {
+                game.killSnake(this, null, 'Você colidiu com a borda da arena!');
+            }
+        }
+
+        updateAI(dt, game) {
+            this.aiTimer -= dt;
+            this.boosting = false;
+
+            const dCenter = Math.hypot(this.x, this.y);
+            if (dCenter > ARENA_RADIUS - 260) {
+                this.targetAngle = Math.atan2(-this.y, -this.x);
+                return;
+            }
+
+            let dangerX = 0;
+            let dangerY = 0;
+            let dangerFound = false;
+            const lookDist = 175 + this.getRadius() * 2;
+
+            for (const other of game.snakes) {
+                if (other === this || other.dead) continue;
+                if (distSq(this.x, this.y, other.x, other.y) > 900 * 900) continue;
+
+                const step = Math.max(1, Math.floor(other.segments.length / 28));
+                for (let i = 0; i < other.segments.length; i += step) {
+                    const seg = other.segments[i];
+                    const d = dist(this.x, this.y, seg.x, seg.y);
+                    if (d < lookDist) {
+                        const aToSeg = Math.atan2(seg.y - this.y, seg.x - this.x);
+                        if (Math.abs(angleDiff(this.angle, aToSeg)) < 1.35) {
+                            dangerX += (this.x - seg.x) / (d + 1);
+                            dangerY += (this.y - seg.y) / (d + 1);
+                            dangerFound = true;
+                        }
+                    }
+                }
+            }
+
+            if (dangerFound) {
+                this.targetAngle = Math.atan2(dangerY, dangerX);
+                if (this.mass > 120 && Math.random() < 0.25) this.boosting = true;
+                return;
+            }
+
+            if (this.aiTimer <= 0) {
+                this.aiTimer = 0.22 + Math.random() * 0.25;
+                let bestTarget = null;
+                let bestScore = -1;
+
+                for (const pu of game.powerups) {
+                    const d = dist(this.x, this.y, pu.x, pu.y);
+                    if (d < 420) {
+                        const score = 2000 / (d + 25);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestTarget = pu;
+                        }
+                    }
+                }
+
+                for (const b of game.beetles) {
+                    const d = dist(this.x, this.y, b.x, b.y);
+                    if (d < 360) {
+                        const score = 1400 / (d + 30);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestTarget = b;
+                        }
+                    }
+                }
+
+                for (let i = 0; i < game.nectars.length; i += 2) {
+                    const n = game.nectars[i];
+                    const d = dist(this.x, this.y, n.x, n.y);
+                    if (d < 380) {
+                        const valWeight = n.isDrop ? n.value * 24 : n.value * 8;
+                        const score = valWeight / (d + 25);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestTarget = n;
+                        }
+                    }
+                }
+
+                if (bestTarget) {
+                    this.aiWanderAngle = Math.atan2(bestTarget.y - this.y, bestTarget.x - this.x);
+                    if (bestScore > 6 && this.mass > 90) this.boosting = true;
+                } else {
+                    this.aiWanderAngle += (Math.random() - 0.5) * 0.9;
+                }
+            }
+            this.targetAngle = this.aiWanderAngle;
+        }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. MOTOR PRINCIPAL DO JOGO (ARENA, RENDERIZAÇÃO E LOOP)
+    // ----------------------------------------------------------------------------
+    class GameEngine {
+        constructor() {
+            this.canvas = document.getElementById('gameCanvas');
+            this.ctx = this.canvas.getContext('2d');
+            this.miniCanvas = document.getElementById('minimapCanvas');
+            this.miniCtx = this.miniCanvas.getContext('2d');
+
+            this.running = false;
+            this.snakes = [];
+            this.nectars = [];
+            this.beetles = [];
+            this.keys = [];
+            this.powerups = [];
+            this.floatingTexts = [];
+            this.particles = [];
+            this.player = null;
+
+            this.cam = { x: 0, y: 0, zoom: 1 };
+            this.mouse = { x: 0, y: 0, active: false };
+            this.inputBoost = false;
+
+            this.matchStats = {
+                maxMass: 0,
+                bestRank: 99,
+                kills: 0,
+                beetles: 0,
+                coinsEarned: 0,
+                keysEarned: 0
+            };
+
+            this.lastTime = 0;
+            this.uiUpdateTimer = 0;
+            this.time = 0;
+
+            this.resize();
+            window.addEventListener('resize', () => this.resize());
+            this.setupInputs();
+            this.initBackgroundDemo();
+        }
+
+        resize() {
+            this.canvas.width = window.innerWidth;
+            this.canvas.height = window.innerHeight;
+        }
+
+        setupInputs() {
+            window.addEventListener('mousemove', (e) => {
+                this.mouse.x = e.clientX - this.canvas.width / 2;
+                this.mouse.y = e.clientY - this.canvas.height / 2;
+                this.mouse.active = true;
+            });
+
+            window.addEventListener('mousedown', (e) => {
+                if (e.button === 0 && this.running && e.target === this.canvas) {
+                    this.inputBoost = true;
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                this.inputBoost = false;
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && this.running) {
+                    e.preventDefault();
+                    this.inputBoost = true;
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'Space') {
+                    this.inputBoost = false;
+                }
+            });
+
+            this.canvas.addEventListener('touchstart', (e) => {
+                if (!this.running) return;
+                const t = e.touches[0];
+                this.mouse.x = t.clientX - this.canvas.width / 2;
+                this.mouse.y = t.clientY - this.canvas.height / 2;
+                this.mouse.active = true;
+            }, { passive: true });
+
+            this.canvas.addEventListener('touchmove', (e) => {
+                if (!this.running) return;
+                const t = e.touches[0];
+                this.mouse.x = t.clientX - this.canvas.width / 2;
+                this.mouse.y = t.clientY - this.canvas.height / 2;
+                this.mouse.active = true;
+            }, { passive: true });
+
+            const boostBtn = document.getElementById('mobileBoostBtn');
+            const startB = (e) => { e.preventDefault(); this.inputBoost = true; boostBtn.classList.add('boosting'); };
+            const endB = (e) => { e.preventDefault(); this.inputBoost = false; boostBtn.classList.remove('boosting'); };
+            boostBtn.addEventListener('mousedown', startB);
+            boostBtn.addEventListener('mouseup', endB);
+            boostBtn.addEventListener('mouseleave', endB);
+            boostBtn.addEventListener('touchstart', startB, { passive: false });
+            boostBtn.addEventListener('touchend', endB, { passive: false });
+        }
+
+        initBackgroundDemo() {
+            this.snakes = [];
+            this.nectars = [];
+            this.beetles = [];
+            this.keys = [];
+            this.powerups = [];
+            this.floatingTexts = [];
+            this.particles = [];
+            for (let i = 0; i < NECTAR_COUNT; i++) {
+                const p = randomInArena(80);
+                this.nectars.push(new Nectar(p.x, p.y));
+            }
+            for (let i = 0; i < BEETLE_COUNT; i++) {
+                this.beetles.push(new Beetle());
+            }
+            for (let i = 0; i < 3; i++) {
+                const p = randomInArena(280);
+                this.powerups.push(new PowerUpOrb(p.x, p.y));
+            }
+            for (let i = 0; i < BOT_COUNT; i++) {
+                this.spawnBot();
+            }
+        }
+
+        spawnBot() {
+            const name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
+            const skin = SKINS[Math.floor(Math.random() * SKINS.length)];
+            const head = HEADS[Math.floor(Math.random() * HEADS.length)];
+            const startMass = 70 + Math.random() * 480;
+            this.snakes.push(new Snake({ name, skin, headId: head.id, isPlayer: false, startMass }));
+        }
+
+        startMatch() {
+            sound.init();
+            this.running = true;
+            this.inputBoost = false;
+            this.initBackgroundDemo();
+
+            const nick = document.getElementById('nicknameInput').value.trim() || 'Caçador';
+            playerData.nickname = nick;
+            saveData();
+
+            const skin = SKINS.find(s => s.id === playerData.equippedSkin) || SKINS[0];
+            const headId = playerData.equippedHead || 'viper_real';
+            const startMass = 95 + playerData.upgrades.startMass * 45;
+
+            this.player = new Snake({
+                name: nick,
+                skin,
+                headId,
+                isPlayer: true,
+                startMass
+            });
+            this.snakes.push(this.player);
+
+            for (let i = 0; i < 2; i++) {
+                const p = randomInArena(300);
+                this.keys.push(new GoldenKey(p.x, p.y));
+            }
+
+            this.cam.x = this.player.x;
+            this.cam.y = this.player.y;
+            this.cam.zoom = 1;
+
+            this.matchStats = {
+                maxMass: Math.floor(startMass),
+                bestRank: this.snakes.length,
+                kills: 0,
+                beetles: 0,
+                coinsEarned: 0,
+                keysEarned: 0
+            };
+
+            document.getElementById('lobbyScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('killFeed').innerHTML = '';
+            document.getElementById('powerupBanner').innerHTML = '';
+            document.getElementById('activePowerupsHud').innerHTML = '';
+        }
+
+        showPowerupBanner(text, color) {
+            const wrap = document.getElementById('powerupBanner');
+            const el = document.createElement('div');
+            el.className = 'pu-alert';
+            el.style.background = `linear-gradient(135deg, ${color}dd, #0f172aee)`;
+            el.style.border = `1px solid ${color}`;
+            el.textContent = text;
+            wrap.appendChild(el);
+            setTimeout(() => el.remove(), 2600);
+        }
+
+        killSnake(victim, killer, customReason = null) {
+            if (victim.dead) return;
+            victim.dead = true;
+
+            const step = Math.max(1, Math.floor(victim.segments.length / 45));
+            for (let i = 0; i < victim.segments.length; i += step) {
+                const seg = victim.segments[i];
+                const orbVal = Math.max(6, Math.min(24, (victim.mass / 45)));
+                const col = victim.skin.colors[i % victim.skin.colors.length];
+                this.nectars.push(new Nectar(
+                    seg.x + (Math.random() - 0.5) * 18,
+                    seg.y + (Math.random() - 0.5) * 18,
+                    orbVal,
+                    col,
+                    true
+                ));
+                this.particles.push(new Particle(seg.x, seg.y, col, 60 + Math.random() * 120, 5, 0.55));
+            }
+
+            if (killer && !killer.dead) {
+                killer.kills++;
+                if (killer.isPlayer) {
+                    this.matchStats.kills++;
+                    this.matchStats.coinsEarned += 25;
+                    playerData.coins += 25;
+                    addXP(30);
+                    updateMissionProgress('kills', 1);
+                    sound.playKill();
+                    this.addKillFeed(`💀 Você eliminou ${victim.name}! (+25 🪙)`);
+                } else if (victim.isPlayer) {
+                    this.addKillFeed(`☠️ ${killer.name} eliminou você!`);
+                }
+            }
+
+            if (victim.isPlayer) {
+                sound.stopBoostSound();
+                sound.playDeath();
+                this.endMatch(customReason || (killer ? `Você colidiu com o corpo de ${killer.name}.` : 'Você foi eliminado!'));
+            }
+        }
+
+        addKillFeed(text) {
+            const feed = document.getElementById('killFeed');
+            const el = document.createElement('div');
+            el.className = 'kill-msg';
+            el.textContent = text;
+            feed.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        endMatch(reason) {
+            this.running = false;
+            this.inputBoost = false;
+            saveData();
+
+            const massCoins = Math.floor(this.matchStats.maxMass / 25);
+            this.matchStats.coinsEarned += massCoins;
+            playerData.coins += massCoins;
+            addXP(Math.floor(this.matchStats.maxMass / 15));
+            saveData();
+
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('gameOverReason').textContent = reason;
+            document.getElementById('goMass').textContent = this.matchStats.maxMass;
+            document.getElementById('goRank').textContent = '#' + this.matchStats.bestRank;
+            document.getElementById('goKills').textContent = this.matchStats.kills;
+            document.getElementById('goBeetles').textContent = this.matchStats.beetles;
+            document.getElementById('goCoins').textContent = `+${this.matchStats.coinsEarned} 🪙`;
+            document.getElementById('goKeys').textContent = `+${this.matchStats.keysEarned} 🔑`;
+
+            setTimeout(() => {
+                document.getElementById('gameOverScreen').classList.remove('hidden');
+                refreshLobbyUI();
+            }, 650);
+        }
+
+        update(dt) {
+            this.time += dt;
+
+            if (this.running && this.player && !this.player.dead) {
+                if (this.mouse.active) {
+                    this.player.targetAngle = Math.atan2(this.mouse.y, this.mouse.x);
+                }
+                this.player.boosting = this.inputBoost;
+                if ((this.player.boosting && this.player.mass > 45) || this.player.buffs.turbo > 0) {
+                    sound.startBoostSound();
+                } else {
+                    sound.stopBoostSound();
+                }
+
+                const m = Math.floor(this.player.mass);
+                if (m > this.matchStats.maxMass) {
+                    this.matchStats.maxMass = m;
+                    updateMissionProgress('mass', m, true);
+                }
+            }
+
+            for (const s of this.snakes) {
+                s.update(dt, this);
+            }
+
+            for (const s of this.snakes) {
+                if (s.dead) continue;
+                const headR = s.getRadius() * 0.78;
+
+                for (const other of this.snakes) {
+                    if (other === s || other.dead) continue;
+                    const otherR = other.getRadius() * 0.85;
+                    const hitDistSq = (headR + otherR) * (headR + otherR);
+
+                    if (distSq(s.x, s.y, other.x, other.y) > 1200 * 1200) continue;
+
+                    for (let i = 0; i < other.segments.length; i++) {
+                        const seg = other.segments[i];
+                        if (distSq(s.x, s.y, seg.x, seg.y) < hitDistSq) {
+                            this.killSnake(s, other);
+                            break;
+                        }
+                    }
+                    if (s.dead) break;
+                }
+            }
+
+            this.snakes = this.snakes.filter(s => !s.dead);
+            let botCount = this.snakes.filter(s => !s.isPlayer).length;
+            while (botCount < BOT_COUNT) {
+                this.spawnBot();
+                botCount++;
+            }
+
+            for (let i = this.nectars.length - 1; i >= 0; i--) {
+                const n = this.nectars[i];
+                let eaten = false;
+
+                for (const s of this.snakes) {
+                    const magR = s.getMagnetRadius();
+                    const d2 = distSq(s.x, s.y, n.x, n.y);
+                    if (d2 < magR * magR) {
+                        const d = Math.sqrt(d2);
+                        if (d < s.getRadius() + n.radius) {
+                            const mult = s.buffs.growth > 0 ? 2.5 : 1;
+                            s.mass += n.value * mult;
+                            s.eatGlow = 1;
+                            eaten = true;
+                            if (s.isPlayer) {
+                                sound.playNectar();
+                                updateMissionProgress('nectar', Math.ceil(n.value * mult));
+                                if (mult > 1 && (n.isDrop || Math.random() < 0.25)) {
+                                    this.floatingTexts.push(new FloatingText(n.x, n.y - 10, '+2.5x', '#4ade80'));
+                                    this.particles.push(new Particle(n.x, n.y, '#fbbf24', 55, 3.2, 0.35));
+                                }
+                            }
+                            break;
+                        } else {
+                            const pull = 340 * dt;
+                            n.x += ((s.x - n.x) / d) * pull;
+                            n.y += ((s.y - n.y) / d) * pull;
+                        }
+                    }
+                }
+
+                if (eaten) {
+                    this.nectars.splice(i, 1);
+                }
+            }
+
+            while (this.nectars.length < NECTAR_COUNT) {
+                const p = randomInArena(80);
+                this.nectars.push(new Nectar(p.x, p.y));
+            }
+
+            for (const b of this.beetles) {
+                b.update(dt, this.snakes);
+                for (const s of this.snakes) {
+                    if (distSq(s.x, s.y, b.x, b.y) < Math.pow(s.getRadius() + b.radius, 2)) {
+                        const mult = s.buffs.growth > 0 ? 2.5 : 1;
+                        const gain = (b.rare ? 65 : 35) * mult;
+                        s.mass += gain;
+                        s.eatGlow = 1;
+                        for (let k = 0; k < 12; k++) {
+                            this.particles.push(new Particle(b.x, b.y, b.rare ? '#fbbf24' : '#22d3ee', 110, 4.5, 0.5));
+                        }
+                        if (s.isPlayer) {
+                            this.matchStats.beetles++;
+                            const coins = b.rare ? 30 : 12;
+                            this.matchStats.coinsEarned += coins;
+                            playerData.coins += coins;
+                            addXP(b.rare ? 25 : 12);
+                            updateMissionProgress('beetles', 1);
+                            sound.playBeetle();
+                            if (mult > 1) {
+                                this.floatingTexts.push(new FloatingText(b.x, b.y - 16, `+${Math.round(gain)} (2.5x!)`, '#fbbf24'));
+                            }
+                            if (b.rare || Math.random() < 0.18) {
+                                this.keys.push(new GoldenKey(b.x, b.y));
+                            }
+                        }
+                        b.respawn();
+                        break;
+                    }
+                }
+            }
+
+            for (let i = this.powerups.length - 1; i >= 0; i--) {
+                const pu = this.powerups[i];
+                pu.phase += dt * 3.5;
+                let collected = false;
+
+                for (const s of this.snakes) {
+                    if (distSq(s.x, s.y, pu.x, pu.y) < Math.pow(s.getRadius() + pu.radius + 8, 2)) {
+                        s.buffs[pu.type] = pu.cfg.duration;
+                        s.eatGlow = 1;
+                        collected = true;
+                        for (let p = 0; p < 18; p++) {
+                            this.particles.push(new Particle(pu.x, pu.y, pu.cfg.color, 135, 4.5, 0.6));
+                        }
+                        if (s.isPlayer) {
+                            sound.playPowerUp();
+                            this.showPowerupBanner(pu.cfg.banner, pu.cfg.color);
+                            updateMissionProgress('powerups', 1);
+                        }
+                        break;
+                    }
+                }
+                if (collected) this.powerups.splice(i, 1);
+            }
+
+            if (this.powerups.length < MAX_POWERUPS_ON_MAP && Math.random() < 0.0045) {
+                const p = randomInArena(280);
+                this.powerups.push(new PowerUpOrb(p.x, p.y));
+            }
+
+            for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+                this.floatingTexts[i].update(dt);
+                if (this.floatingTexts[i].life <= 0) this.floatingTexts.splice(i, 1);
+            }
+
+            for (let i = this.keys.length - 1; i >= 0; i--) {
+                const k = this.keys[i];
+                k.phase += dt * 4;
+                if (this.player && !this.player.dead) {
+                    if (distSq(this.player.x, this.player.y, k.x, k.y) < Math.pow(this.player.getRadius() + k.radius + 14, 2)) {
+                        playerData.keys++;
+                        this.matchStats.keysEarned++;
+                        saveData();
+                        sound.playKey();
+                        showToast('🔑 Chave Dourada coletada!');
+                        for (let p = 0; p < 16; p++) {
+                            this.particles.push(new Particle(k.x, k.y, '#fbbf24', 130, 4, 0.6));
+                        }
+                        this.keys.splice(i, 1);
+                    }
+                }
+            }
+            if (this.keys.length < MAX_KEYS_ON_MAP && Math.random() < 0.002) {
+                const p = randomInArena(300);
+                this.keys.push(new GoldenKey(p.x, p.y));
+            }
+
+            for (let i = this.particles.length - 1; i >= 0; i--) {
+                this.particles[i].update(dt);
+                if (this.particles[i].life <= 0) this.particles.splice(i, 1);
+            }
+
+            if (this.running && this.player && !this.player.dead) {
+                this.cam.x = lerp(this.cam.x, this.player.x, Math.min(1, dt * 8));
+                this.cam.y = lerp(this.cam.y, this.player.y, Math.min(1, dt * 8));
+                const visionBonus = 1 - playerData.upgrades.vision * 0.055;
+                const sizeZoom = Math.max(0.52, 1.04 - Math.pow(this.player.mass, 0.32) * 0.055);
+                const targetZoom = sizeZoom * visionBonus;
+                this.cam.zoom = lerp(this.cam.zoom, targetZoom, Math.min(1, dt * 2.5));
+            } else {
+                this.cam.x = Math.cos(this.time * 0.12) * 600;
+                this.cam.y = Math.sin(this.time * 0.12) * 600;
+                this.cam.zoom = 0.85;
+            }
+
+            this.uiUpdateTimer += dt;
+            if (this.running && this.uiUpdateTimer >= 0.12) {
+                this.uiUpdateTimer = 0;
+                this.updateHUD();
+            }
+        }
+
+        updateHUD() {
+            if (!this.player) return;
+            document.getElementById('hudMass').textContent = Math.floor(this.player.mass);
+            document.getElementById('hudKills').textContent = this.matchStats.kills;
+            document.getElementById('hudKeys').textContent = this.matchStats.keysEarned;
+
+            const puHud = document.getElementById('activePowerupsHud');
+            let puHTML = '';
+            for (const key of ['growth', 'turbo', 'agile']) {
+                const rem = this.player.buffs[key];
+                if (rem > 0) {
+                    const cfg = POWERUP_TYPES[key];
+                    const pct = Math.min(100, (rem / cfg.duration) * 100);
+                    puHTML += `
+                        <div class="pu-badge" style="border-color:${cfg.color};">
+                            <div class="pu-badge-top" style="color:${cfg.color};">
+                                <span>${cfg.icon} ${cfg.name}</span>
+                                <span>${rem.toFixed(1)}s</span>
+                            </div>
+                            <div class="pu-bar-track">
+                                <div class="pu-bar-fill" style="width:${pct}%; background:${cfg.color};"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            puHud.innerHTML = puHTML;
+
+            const sorted = [...this.snakes].sort((a, b) => b.mass - a.mass);
+            const myRank = sorted.indexOf(this.player) + 1;
+            if (myRank > 0 && myRank < this.matchStats.bestRank) {
+                this.matchStats.bestRank = myRank;
+            }
+            document.getElementById('hudRankPos').textContent = myRank > 0 ? `#${myRank}` : '-';
+
+            const lb = document.getElementById('leaderboardList');
+            lb.innerHTML = sorted.slice(0, 8).map((s, idx) => `
+                <div class="lb-row ${s.isPlayer ? 'me' : ''}">
+                    <span class="lb-name">${idx === 0 ? '👑 ' : `${idx + 1}. `}${escapeHTML(s.name)}</span>
+                    <span>${Math.floor(s.mass)}</span>
+                </div>
+            `).join('');
+
+            const activeMission = playerData.missions.find(m => m.progress < m.target) || playerData.missions[0];
+            if (activeMission) {
+                document.getElementById('hudMissionText').textContent = activeMission.title;
+                document.getElementById('hudMissionProg').textContent = `${activeMission.progress}/${activeMission.target}`;
+                const pct = Math.min(100, (activeMission.progress / activeMission.target) * 100);
+                document.getElementById('hudMissionBar').style.width = pct + '%';
+            }
+
+            this.renderMinimap(sorted);
+        }
+
+        renderMinimap(sortedSnakes) {
+            const ctx = this.miniCtx;
+            const w = this.miniCanvas.width;
+            const cx = w / 2;
+            const scale = (w / 2 - 6) / ARENA_RADIUS;
+
+            ctx.clearRect(0, 0, w, w);
+
+            ctx.strokeStyle = 'rgba(74, 222, 128, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(cx, cx, w * 0.25, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (const k of this.keys) {
+                ctx.fillStyle = '#f472b6';
+                ctx.beginPath();
+                ctx.arc(cx + k.x * scale, cx + k.y * scale, 2.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            for (const pu of this.powerups) {
+                ctx.fillStyle = pu.cfg.color;
+                ctx.beginPath();
+                ctx.arc(cx + pu.x * scale, cx + pu.y * scale, 3.6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            for (const b of this.beetles) {
+                if (!b.rare) continue;
+                ctx.fillStyle = '#22d3ee';
+                ctx.beginPath();
+                ctx.arc(cx + b.x * scale, cx + b.y * scale, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            sortedSnakes.slice(0, 3).forEach((s, idx) => {
+                if (s.isPlayer) return;
+                ctx.fillStyle = idx === 0 ? '#fbbf24' : '#f87171';
+                ctx.beginPath();
+                ctx.arc(cx + s.x * scale, cx + s.y * scale, idx === 0 ? 4 : 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            if (this.player && !this.player.dead) {
+                ctx.fillStyle = '#4ade80';
+                ctx.beginPath();
+                ctx.arc(cx + this.player.x * scale, cx + this.player.y * scale, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+
+        render() {
+            const ctx = this.ctx;
+            const w = this.canvas.width;
+            const h = this.canvas.height;
+
+            ctx.fillStyle = '#070b14';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.save();
+            ctx.translate(w / 2, h / 2);
+            ctx.scale(this.cam.zoom, this.cam.zoom);
+            ctx.translate(-this.cam.x, -this.cam.y);
+
+            const viewW = (w / this.cam.zoom) * 0.62;
+            const viewH = (h / this.cam.zoom) * 0.62;
+
+            this.drawHexGrid(ctx, viewW, viewH);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 14;
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 28;
+            ctx.stroke();
+            ctx.restore();
+
+            for (const n of this.nectars) {
+                if (Math.abs(n.x - this.cam.x) > viewW || Math.abs(n.y - this.cam.y) > viewH) continue;
+                const pulse = 1 + Math.sin(this.time * 4 + n.phase) * 0.14;
+                const r = n.radius * pulse;
+
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, r * 1.9, 0, Math.PI * 2);
+                ctx.fillStyle = n.color + '28';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+                ctx.fillStyle = n.color;
+                ctx.fill();
+            }
+
+            for (const k of this.keys) {
+                if (Math.abs(k.x - this.cam.x) > viewW || Math.abs(k.y - this.cam.y) > viewH) continue;
+                ctx.save();
+                ctx.translate(k.x, k.y + Math.sin(k.phase) * 6);
+                ctx.beginPath();
+                ctx.arc(0, 0, 22, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                ctx.fill();
+                ctx.font = '24px Outfit';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🔑', 0, 1);
+                ctx.restore();
+            }
+
+            for (const pu of this.powerups) {
+                if (Math.abs(pu.x - this.cam.x) > viewW + 40 || Math.abs(pu.y - this.cam.y) > viewH + 40) continue;
+                this.drawPowerUp(ctx, pu);
+            }
+
+            for (const b of this.beetles) {
+                if (Math.abs(b.x - this.cam.x) > viewW || Math.abs(b.y - this.cam.y) > viewH) continue;
+                this.drawBeetle(ctx, b);
+            }
+
+            for (const p of this.particles) {
+                const alpha = Math.max(0, p.life / p.maxLife);
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * alpha, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            let leader = null;
+            for (const s of this.snakes) {
+                if (!leader || s.mass > leader.mass) leader = s;
+            }
+            for (const s of this.snakes) {
+                this.drawSnake(ctx, s, s === leader, viewW, viewH);
+            }
+
+            for (const ft of this.floatingTexts) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+                ctx.font = '900 15px Outfit';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#000';
+                ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        drawHexGrid(ctx, viewW, viewH) {
+            const size = 56;
+            const horiz = size * 1.5;
+            const vert = size * Math.sqrt(3);
+
+            const minCol = Math.floor((this.cam.x - viewW - size) / horiz);
+            const maxCol = Math.ceil((this.cam.x + viewW + size) / horiz);
+            const minRow = Math.floor((this.cam.y - viewH - size) / vert);
+            const maxRow = Math.ceil((this.cam.y + viewH + size) / vert);
+
+            ctx.strokeStyle = 'rgba(46, 204, 113, 0.08)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+
+            for (let col = minCol; col <= maxCol; col++) {
+                for (let row = minRow; row <= maxRow; row++) {
+                    const cx = col * horiz;
+                    const cy = row * vert + (col % 2 !== 0 ? vert / 2 : 0);
+                    if (cx * cx + cy * cy > (ARENA_RADIUS + size) * (ARENA_RADIUS + size)) continue;
+
+                    for (let i = 0; i < 6; i++) {
+                        const a = (Math.PI / 3) * i;
+                        const vx = cx + size * Math.cos(a);
+                        const vy = cy + size * Math.sin(a);
+                        if (i === 0) ctx.moveTo(vx, vy);
+                        else ctx.lineTo(vx, vy);
+                    }
+                    ctx.closePath();
+                }
+            }
+            ctx.stroke();
+        }
+
+        drawBeetle(ctx, b) {
+            ctx.save();
+            ctx.translate(b.x, b.y);
+            ctx.rotate(b.angle);
+
+            const glowColor = b.rare ? 'rgba(251, 191, 36, 0.35)' : 'rgba(34, 211, 238, 0.25)';
+            ctx.beginPath();
+            ctx.arc(0, 0, b.radius * 1.6, 0, Math.PI * 2);
+            ctx.fillStyle = glowColor;
+            ctx.fill();
+
+            const wingSpread = 0.45 + Math.sin(b.wingPhase) * 0.35;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            [-1, 1].forEach(side => {
+                ctx.save();
+                ctx.rotate(side * wingSpread);
+                ctx.beginPath();
+                ctx.ellipse(-4, side * 10, 12, 5.5, side * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            ctx.beginPath();
+            ctx.ellipse(0, 0, b.radius * 0.9, b.radius * 0.65, 0, 0, Math.PI * 2);
+            ctx.fillStyle = b.rare ? '#f59e0b' : '#06b6d4';
+            ctx.fill();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(-b.radius * 0.7, 0);
+            ctx.lineTo(b.radius * 0.45, 0);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(b.radius * 0.72, 0, b.radius * 0.36, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        drawPowerUp(ctx, pu) {
+            ctx.save();
+            const bob = Math.sin(pu.phase) * 5;
+            ctx.translate(pu.x, pu.y + bob);
+
+            const pulse = 1 + Math.sin(pu.phase * 1.5) * 0.14;
+
+            // Aura externa
+            ctx.beginPath();
+            ctx.arc(0, 0, pu.radius * 1.75 * pulse, 0, Math.PI * 2);
+            ctx.fillStyle = pu.cfg.color + '26';
+            ctx.fill();
+
+            // Anel orbital giratório
+            ctx.save();
+            ctx.rotate(pu.phase * 0.8);
+            ctx.strokeStyle = pu.cfg.color;
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.arc(0, 0, pu.radius * 1.22, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // Esfera central
+            const g = ctx.createRadialGradient(-4, -4, 2, 0, 0, pu.radius);
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(0.35, pu.cfg.color);
+            g.addColorStop(1, '#0f172a');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(0, 0, pu.radius * 0.95, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ícone
+            ctx.font = '20px Outfit';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(pu.cfg.icon, 0, 1);
+
+            // Rótulo
+            ctx.font = '800 10px Outfit';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(pu.cfg.name, 0, pu.radius + 14);
+
+            ctx.restore();
+        }
+
+        drawSnake(ctx, s, isLeader, viewW, viewH) {
+            const r = s.getRadius();
+            const segs = s.segments;
+            const len = segs.length;
+
+            // Determina cor de aura caso tenha bônus ativo ou boost
+            let auraColor = null;
+            if (s.buffs.turbo > 0) auraColor = '#22d3ee';
+            else if (s.buffs.agile > 0) auraColor = '#e879f9';
+            else if (s.buffs.growth > 0) auraColor = '#fbbf24';
+            else if (s.boosting) auraColor = s.skin.glow;
+
+            // Desenha da cauda até o pescoço
+            for (let i = len - 1; i >= 1; i--) {
+                const seg = segs[i];
+                if (Math.abs(seg.x - this.cam.x) > viewW + r * 2 || Math.abs(seg.y - this.cam.y) > viewH + r * 2) {
+                    continue;
+                }
+
+                // Afinamento suave na cauda
+                const tailT = i > len - 9 ? Math.max(0.42, (len - i) / 9) : 1;
+                const segR = r * tailT;
+                const col = s.skin.colors[i % s.skin.colors.length];
+
+                // Sombra projetada no chão
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+                ctx.beginPath();
+                ctx.arc(seg.x + 4, seg.y + 6, segR * 1.02, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Aura de poder/boost
+                if (auraColor && i % 2 === 0) {
+                    ctx.fillStyle = auraColor + '30';
+                    ctx.beginPath();
+                    ctx.arc(seg.x, seg.y, segR * 1.32, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Volume cilíndrico 3D
+                const grad = ctx.createRadialGradient(
+                    seg.x - segR * 0.28, seg.y - segR * 0.28, segR * 0.12,
+                    seg.x, seg.y, segR
+                );
+                grad.addColorStop(0, '#ffffff55');
+                grad.addColorStop(0.25, col);
+                grad.addColorStop(1, '#090d16cc');
+
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(seg.x, seg.y, segR, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(seg.x, seg.y, segR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Detalhe de escamas sobrepostas
+                if (s.skin.pattern === 'scales' && i % 2 === 0 && segR > 7) {
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(seg.x, seg.y, segR * 0.65, -0.8, 0.8);
+                    ctx.stroke();
+                } else if (s.skin.pattern === 'pulse' && i % 3 === 0) {
+                    ctx.fillStyle = s.skin.glow + '55';
+                    ctx.beginPath();
+                    ctx.arc(seg.x, seg.y, segR * 0.42, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Cabeça detalhada
+            if (Math.abs(s.x - this.cam.x) <= viewW + r * 3 && Math.abs(s.y - this.cam.y) <= viewH + r * 3) {
+                drawSnakeHead(ctx, s.x, s.y, s.angle, r * 1.08, s.skin, s.headId, s.tongueOut, s.eatGlow, isLeader);
+
+                // Nome acima da cobra
+                ctx.save();
+                ctx.font = '800 13px Outfit';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                ctx.fillText(s.name, s.x + 1, s.y - r - 13);
+                ctx.fillStyle = s.isPlayer ? '#4ade80' : '#f8fafc';
+                ctx.fillText(s.name, s.x, s.y - r - 14);
+                ctx.restore();
+            }
+        }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. INTERFACE DO LOBBY, PREVIEW COMBINADO, LOJA, MISSÕES E BAÚS
+    // ----------------------------------------------------------------------------
+    let currentSkinSubtab = 'bodies';
+    let currentHeadCategory = 'all';
+    let game = null;
+
+    function drawComboSnakeOnCanvas(canvas, skin, headId) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const count = 14;
+        const r = Math.min(20, h * 0.22);
+        const startX = w * 0.14;
+        const endX = w * 0.78;
+
+        for (let i = 0; i < count; i++) {
+            const t = i / (count - 1);
+            const sx = lerp(startX, endX, t);
+            const sy = h / 2 + Math.sin(t * Math.PI * 2.2) * (h * 0.14);
+            const segR = r * (0.55 + t * 0.45);
+            const col = skin.colors[(count - i) % skin.colors.length];
+
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            ctx.beginPath();
+            ctx.arc(sx + 2, sy + 4, segR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(sx, sy, segR, 0, Math.PI * 2);
+            ctx.fill();
+
+            const g = ctx.createRadialGradient(sx - segR * 0.28, sy - segR * 0.28, 2, sx, sy, segR);
+            g.addColorStop(0, 'rgba(255,255,255,0.35)');
+            g.addColorStop(1, 'rgba(0,0,0,0.4)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(sx, sy, segR, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        const headY = h / 2 + Math.sin(Math.PI * 2.2) * (h * 0.14);
+        drawSnakeHead(ctx, endX + r * 0.45, headY, 0.12, r * 1.15, skin, headId, 0.22, 0.2, false);
+    }
+
+    function drawSkinPreview() {
+        const skin = SKINS.find(s => s.id === playerData.equippedSkin) || SKINS[0];
+        const head = HEADS.find(h => h.id === playerData.equippedHead) || HEADS[0];
+
+        document.getElementById('previewSkinName').textContent = skin.name;
+        document.getElementById('previewHeadName').textContent = `Cabeça: ${head.name}`;
+        document.getElementById('comboSummaryText').textContent = `${skin.name} + ${head.name}`;
+
+        drawComboSnakeOnCanvas(document.getElementById('skinPreviewCanvas'), skin, head.id);
+        drawComboSnakeOnCanvas(document.getElementById('skinsComboCanvas'), skin, head.id);
+    }
+
+    function refreshLobbyUI() {
+        document.getElementById('uiLevel').textContent = playerData.level;
+        document.getElementById('uiCoins').textContent = playerData.coins;
+        document.getElementById('uiKeys').textContent = playerData.keys;
+        document.getElementById('nicknameInput').value = playerData.nickname;
+
+        const neededXp = playerData.level * 120;
+        document.getElementById('uiXpText').textContent = `${playerData.xp} / ${neededXp}`;
+        document.getElementById('uiXpBar').style.width = Math.min(100, (playerData.xp / neededXp) * 100) + '%';
+
+        // Badges
+        const readyMissions = playerData.missions.filter(m => m.progress >= m.target).length;
+        const mBadge = document.getElementById('missionBadge');
+        if (readyMissions > 0) {
+            mBadge.textContent = readyMissions;
+            mBadge.classList.remove('hidden');
+        } else {
+            mBadge.classList.add('hidden');
+        }
+
+        const cBadge = document.getElementById('chestBadge');
+        if (playerData.keys > 0) {
+            cBadge.textContent = playerData.keys;
+            cBadge.classList.remove('hidden');
+        } else {
+            cBadge.classList.add('hidden');
+        }
+
+        document.getElementById('openChestBtn').disabled = playerData.keys < 1;
+
+        drawSkinPreview();
+        renderUpgradesGrid();
+        renderSkinsGrid();
+        renderMissionsGrid();
+    }
+
+    function renderUpgradesGrid() {
+        const grid = document.getElementById('upgradesGrid');
+        grid.innerHTML = UPGRADES.map(u => {
+            const lvl = playerData.upgrades[u.id] || 0;
+            const maxed = lvl >= u.maxLevel;
+            const cost = Math.round(u.baseCost * Math.pow(u.costMult, lvl));
+            const dots = Array.from({ length: u.maxLevel }, (_, idx) =>
+                `<div class="level-dot ${idx < lvl ? 'filled' : ''}"></div>`
+            ).join('');
+
+            return `
+                <div class="item-card">
+                    <div>
+                        <div class="item-head">
+                            <div class="item-icon">${u.icon}</div>
+                            <div>
+                                <div class="item-title">${u.name}</div>
+                                <div style="font-size:0.78rem; color:#4ade80; font-weight:700;">Nível ${lvl}/${u.maxLevel}</div>
+                            </div>
+                        </div>
+                        <div class="level-dots">${dots}</div>
+                        <p class="item-desc" style="margin-top:8px;">${u.desc}</p>
+                    </div>
+                    <button class="btn ${maxed ? 'btn-ghost' : 'btn-cyan'}"
+                        ${maxed || playerData.coins < cost ? 'disabled' : ''}
+                        onclick="buyUpgrade('${u.id}')">
+                        ${maxed ? '✅ Nível Máximo' : `Melhorar (${cost} 🪙)`}
+                    </button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderSkinsGrid() {
+        const grid = document.getElementById('skinsGrid');
+        const filterWrap = document.getElementById('headCatFilters');
+
+        if (currentSkinSubtab === 'bodies') {
+            filterWrap.classList.add('hidden');
+            grid.innerHTML = SKINS.map(s => {
+                const unlocked = playerData.unlockedSkins.includes(s.id);
+                const equipped = playerData.equippedSkin === s.id;
+                const segs = s.colors.map(c => `<div class="swatch-seg" style="background:${c};"></div>`).join('');
+
+                let actionBtn = '';
+                if (equipped) {
+                    actionBtn = `<button class="btn btn-ghost" disabled>✅ Equipado</button>`;
+                } else if (unlocked) {
+                    actionBtn = `<button class="btn btn-primary" onclick="equipSkin('${s.id}')">Equipar</button>`;
+                } else {
+                    actionBtn = `<button class="btn btn-gold" ${playerData.coins < s.price ? 'disabled' : ''} onclick="buySkin('${s.id}')">Comprar (${s.price} 🪙)</button>`;
+                }
+
+                return `
+                    <div class="item-card ${equipped ? 'equipped' : ''}">
+                        <div>
+                            <div class="skin-swatch">${segs}</div>
+                            <div class="item-title" style="margin-top:10px;">${s.name}</div>
+                            <p class="item-desc">${s.desc}</p>
+                        </div>
+                        ${actionBtn}
+                    </div>
+                `;
+            }).join('');
+        } else {
+            filterWrap.classList.remove('hidden');
+            const activeSkin = SKINS.find(s => s.id === playerData.equippedSkin) || SKINS[0];
+            const filtered = currentHeadCategory === 'all'
+                ? HEADS
+                : HEADS.filter(h => h.category === currentHeadCategory);
+
+            grid.innerHTML = filtered.map(h => {
+                const unlocked = playerData.unlockedHeads.includes(h.id);
+                const equipped = playerData.equippedHead === h.id;
+
+                let actionBtn = '';
+                if (equipped) {
+                    actionBtn = `<button class="btn btn-ghost" disabled>✅ Equipada</button>`;
+                } else if (unlocked) {
+                    actionBtn = `<button class="btn btn-primary" onclick="equipHead('${h.id}')">Equipar</button>`;
+                } else {
+                    actionBtn = `<button class="btn btn-gold" ${playerData.coins < h.price ? 'disabled' : ''} onclick="buyHead('${h.id}')">Comprar (${h.price} 🪙)</button>`;
+                }
+
+                return `
+                    <div class="item-card ${equipped ? 'equipped' : ''}">
+                        <div>
+                            <div class="head-preview-wrap">
+                                <span class="head-cat-tag">${h.catLabel}</span>
+                                <canvas class="head-card-canvas" data-head="${h.id}" width="120" height="72"></canvas>
+                            </div>
+                            <div class="item-title" style="margin-top:10px;">${h.name}</div>
+                            <p class="item-desc">${h.desc}</p>
+                        </div>
+                        ${actionBtn}
+                    </div>
+                `;
+            }).join('');
+
+            // Renderiza cada cabeça no seu mini-canvas
+            grid.querySelectorAll('.head-card-canvas').forEach(cv => {
+                const hId = cv.dataset.head;
+                const ctx = cv.getContext('2d');
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                // Pequeno segmento de pescoço atrás
+                ctx.fillStyle = activeSkin.colors[0];
+                ctx.beginPath();
+                ctx.arc(42, 36, 15, 0, Math.PI * 2);
+                ctx.fill();
+                drawSnakeHead(ctx, 64, 36, 0, 19, activeSkin, hId, 0.2, 0, false);
+            });
+        }
+    }
+
+    function renderMissionsGrid() {
+        const grid = document.getElementById('missionsGrid');
+        grid.innerHTML = playerData.missions.map((m, idx) => {
+            const done = m.progress >= m.target;
+            const pct = Math.min(100, (m.progress / m.target) * 100);
+            const rewardStr = `${m.rewardCoins} 🪙${m.rewardKeys ? ` + ${m.rewardKeys} 🔑` : ''}`;
+
+            return `
+                <div class="item-card ${done ? 'equipped' : ''}">
+                    <div>
+                        <div class="item-title">${m.title}</div>
+                        <div style="font-size:0.82rem; color:#fcd34d; font-weight:700; margin:4px 0 8px;">Recompensa: ${rewardStr}</div>
+                        <div class="xp-bar-label">
+                            <span>Progresso</span>
+                            <span>${m.progress} / ${m.target}</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:${pct}%;"></div>
+                        </div>
+                    </div>
+                    <button class="btn ${done ? 'btn-gold' : 'btn-ghost'}" ${done ? '' : 'disabled'} onclick="claimMission(${idx})">
+                        ${done ? '🎁 Resgatar Recompensa' : 'Em andamento...'}
+                    </button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Ações globais da loja e progressão
+    window.buyUpgrade = function(id) {
+        const u = UPGRADES.find(x => x.id === id);
+        if (!u) return;
+        const lvl = playerData.upgrades[id] || 0;
+        if (lvl >= u.maxLevel) return;
+        const cost = Math.round(u.baseCost * Math.pow(u.costMult, lvl));
+        if (playerData.coins < cost) return;
+        playerData.coins -= cost;
+        playerData.upgrades[id] = lvl + 1;
+        saveData();
+        sound.playUpgrade();
+        showToast(`⚡ ${u.name} evoluído para Nv. ${lvl + 1}!`);
+        refreshLobbyUI();
+    };
+
+    window.equipSkin = function(id) {
+        playerData.equippedSkin = id;
+        saveData();
+        sound.playNectar();
+        refreshLobbyUI();
+    };
+
+    window.buySkin = function(id) {
+        const skin = SKINS.find(s => s.id === id);
+        if (!skin || playerData.coins < skin.price) return;
+        playerData.coins -= skin.price;
+        playerData.unlockedSkins.push(id);
+        playerData.equippedSkin = id;
+        saveData();
+        sound.playUpgrade();
+        showToast(`🎨 Corpo "${skin.name}" desbloqueado!`);
+        refreshLobbyUI();
+    };
+
+    window.equipHead = function(id) {
+        playerData.equippedHead = id;
+        saveData();
+        sound.playNectar();
+        refreshLobbyUI();
+    };
+
+    window.buyHead = function(id) {
+        const head = HEADS.find(h => h.id === id);
+        if (!head || playerData.coins < head.price) return;
+        playerData.coins -= head.price;
+        playerData.unlockedHeads.push(id);
+        playerData.equippedHead = id;
+        saveData();
+        sound.playUpgrade();
+        showToast(`🐲 Cabeça "${head.name}" desbloqueada!`);
+        refreshLobbyUI();
+    };
+
+    window.claimMission = function(index) {
+        const m = playerData.missions[index];
+        if (!m || m.progress < m.target) return;
+        playerData.coins += m.rewardCoins;
+        playerData.keys += m.rewardKeys;
+        addXP(45);
+        sound.playChest();
+        showToast(`🎁 Resgatado: +${m.rewardCoins} 🪙${m.rewardKeys ? ` +${m.rewardKeys} 🔑` : ''}`);
+        playerData.missions[index] = generateMission(null, playerData.level);
+        saveData();
+        refreshLobbyUI();
+    };
+
+    // Sistema de Abertura de Baú
+    let openingChest = false;
+    function openChest() {
+        if (openingChest || playerData.keys < 1) return;
+        openingChest = true;
+        playerData.keys--;
+        saveData();
+
+        const visual = document.getElementById('chestVisual');
+        const rewardBox = document.getElementById('chestRewardBox');
+        const btn = document.getElementById('openChestBtn');
+        btn.disabled = true;
+        rewardBox.classList.add('hidden');
+        visual.classList.add('shaking');
+        sound.playUpgrade();
+
+        setTimeout(() => {
+            visual.classList.remove('shaking');
+            sound.playChest();
+
+            const lockedSkins = SKINS.filter(s => !playerData.unlockedSkins.includes(s.id));
+            const lockedHeads = HEADS.filter(h => !playerData.unlockedHeads.includes(h.id));
+            const roll = Math.random();
+            let rewardMsg = '';
+
+            if (roll < 0.35 && lockedHeads.length > 0) {
+                const prize = lockedHeads[Math.floor(Math.random() * lockedHeads.length)];
+                playerData.unlockedHeads.push(prize.id);
+                rewardMsg = `🐲 NOVA CABEÇA DESBLOQUEADA: ${prize.name}!`;
+            } else if (roll < 0.6 && lockedSkins.length > 0) {
+                const prize = lockedSkins[Math.floor(Math.random() * lockedSkins.length)];
+                playerData.unlockedSkins.push(prize.id);
+                rewardMsg = `🎨 NOVO CORPO DESBLOQUEADO: ${prize.name}!`;
+            } else {
+                const bonusCoins = 140 + Math.floor(Math.random() * 180);
+                const bonusXp = 50 + Math.floor(Math.random() * 50);
+                playerData.coins += bonusCoins;
+                addXP(bonusXp);
+                rewardMsg = `🪙 Você ganhou +${bonusCoins} Moedas e +${bonusXp} XP!`;
+            }
+
+            saveData();
+            rewardBox.textContent = rewardMsg;
+            rewardBox.classList.remove('hidden');
+            openingChest = false;
+            refreshLobbyUI();
+        }, 900);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 9. INICIALIZAÇÃO E EVENTOS DA INTERFACE
+    // ----------------------------------------------------------------------------
+    function setupUIEvents() {
+        // Abas principais do Lobby
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                btn.classList.add('active');
+                const target = document.getElementById('tab-' + btn.dataset.tab);
+                if (target) target.classList.remove('hidden');
+                if (btn.dataset.tab === 'skins' || btn.dataset.tab === 'play') {
+                    drawSkinPreview();
+                }
+            });
+        });
+
+        // Sub-abas de Skins (Corpos vs Cabeças)
+        document.querySelectorAll('.subtab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSkinSubtab = btn.dataset.skintab;
+                renderSkinsGrid();
+            });
+        });
+
+        // Filtros de categorias de Cabeças
+        document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cat-filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentHeadCategory = btn.dataset.cat;
+                renderSkinsGrid();
+            });
+        });
+
+        // Botões de jogo e navegação
+        document.getElementById('startGameBtn').addEventListener('click', () => game.startMatch());
+        document.getElementById('playAgainBtn').addEventListener('click', () => game.startMatch());
+        document.getElementById('backToLobbyBtn').addEventListener('click', () => {
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('lobbyScreen').classList.remove('hidden');
+            refreshLobbyUI();
+        });
+
+        document.getElementById('openChestBtn').addEventListener('click', openChest);
+
+        // Botão de Som
+        const muteBtn = document.getElementById('muteBtn');
+        muteBtn.textContent = sound.muted ? '🔇' : '🔊';
+        muteBtn.addEventListener('click', () => {
+            const m = sound.toggleMute();
+            muteBtn.textContent = m ? '🔇' : '🔊';
+        });
+    }
+
+    window.onload = function() {
+        game = new GameEngine();
+        setupUIEvents();
+        refreshLobbyUI();
+
+        let lastTime = performance.now();
+        function gameLoop(now) {
+            const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+            lastTime = now;
+            game.update(dt);
+            game.render();
+            requestAnimationFrame(gameLoop);
+        }
+        requestAnimationFrame(gameLoop);
+    };
+    </script>
+</body>
+</html>
