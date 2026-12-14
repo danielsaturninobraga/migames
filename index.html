@@ -82,18 +82,12 @@
 
     /* HERO / VINHETA */
     .hero {
-      padding: 48px 5% 64px;
+      padding: 40px 5% 64px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       background: radial-gradient(circle at top, rgba(255, 30, 39, 0.14), transparent 60%);
-    }
-
-    .hero-wordmark {
-      max-width: 340px;
-      width: 80%;
-      margin-bottom: 24px;
     }
 
     .video-frame {
@@ -145,6 +139,12 @@
 
     .section-title span {
       color: var(--red-primary);
+    }
+
+    .games-list {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
     }
 
     .game-card {
@@ -282,7 +282,6 @@
   </header>
 
   <section id="vinheta" class="hero">
-    <img src="logotipo Migames.jpg" alt="MIGAMES" class="hero-wordmark" />
     <div class="video-frame">
       <video src="vinhetaMigames.mp4" autoplay muted loop playsinline controls></video>
     </div>
@@ -290,33 +289,63 @@
   </section>
 
   <section id="jogos" class="games-section">
-    <h2 class="section-title">Jogo em <span>Destaque</span></h2>
+    <h2 class="section-title">Jogos em <span>Destaque</span></h2>
 
-    <article class="game-card">
-      <div class="game-cover">
-        <img src="capa-a-caverna.jpg" alt="Capa do jogo A Caverna" />
-      </div>
-      <div class="game-info">
-        <div class="badge-row">
-          <span class="badge">Primeira Pessoa</span>
-          <span class="badge">Backrooms</span>
-          <span class="badge">VHS 3D</span>
+    <div class="games-list">
+      <!-- JOGO 1: A CAVERNA -->
+      <article class="game-card">
+        <div class="game-cover">
+          <img src="capa-a-caverna.jpg" alt="Capa do jogo A Caverna" />
         </div>
-        <h2>A Caverna</h2>
-        <p>
-          Explore corredores subterrâneos liminares em primeira pessoa sob a lente granulada de uma fita VHS.
-          Sem mapa, sem saída óbvia — apenas o eco da caverna e a sensação constante de que você não está sozinho.
-        </p>
-        <a
-          href="a-caverna.html"
-          class="play-btn"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ▶ Jogar Agora
-        </a>
-      </div>
-    </article>
+        <div class="game-info">
+          <div class="badge-row">
+            <span class="badge">Primeira Pessoa</span>
+            <span class="badge">Backrooms</span>
+            <span class="badge">VHS 3D</span>
+          </div>
+          <h2>A Caverna</h2>
+          <p>
+            Explore corredores subterrâneos liminares em primeira pessoa sob a lente granulada de uma fita VHS.
+            Sem mapa, sem saída óbvia — apenas o eco da caverna e a sensação constante de que você não está sozinho.
+          </p>
+          <a
+            href="a-caverna.html"
+            class="play-btn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ▶ Jogar Agora
+          </a>
+        </div>
+      </article>
+
+      <!-- JOGO 2: O PESADELO -->
+      <article class="game-card">
+        <div class="game-cover">
+          <img src="capa-o-pesadelo.jpg" alt="Capa do jogo O Pesadelo" />
+        </div>
+        <div class="game-info">
+          <div class="badge-row">
+            <span class="badge">Primeira Pessoa</span>
+            <span class="badge">Terror</span>
+            <span class="badge">Original Migames</span>
+          </div>
+          <h2>O Pesadelo</h2>
+          <p>
+            Caminhe em primeira pessoa por um salão abissal cercado por colunas brancas que se perdem na escuridão.
+            Com apenas uma lanterna, encontre a saída antes que o pesadelo tome conta.
+          </p>
+          <a
+            href="o-pesadelo.html"
+            class="play-btn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ▶ Jogar Agora
+          </a>
+        </div>
+      </article>
+    </div>
   </section>
 
   <footer>
