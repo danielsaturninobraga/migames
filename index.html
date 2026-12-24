@@ -164,6 +164,23 @@
       box-shadow: 0 0 32px rgba(255, 30, 39, 0.28);
     }
 
+    /* DESTAQUE PRINCIPAL (1º LUGAR) */
+    .game-card.featured-game {
+      border: 2px solid var(--red-primary);
+      background: linear-gradient(135deg, #16090b 0%, #0c0c0e 65%);
+      box-shadow: 0 0 42px rgba(255, 30, 39, 0.32);
+    }
+
+    .game-card.featured-game:hover {
+      box-shadow: 0 0 54px rgba(255, 30, 39, 0.5);
+    }
+
+    .badge.badge-hot {
+      background: var(--red-primary);
+      color: var(--white);
+      box-shadow: 0 0 12px var(--red-glow);
+    }
+
     .game-cover {
       width: 100%;
       height: 100%;
@@ -209,6 +226,7 @@
       font-weight: 900;
       text-transform: uppercase;
       margin-bottom: 14px;
+      line-height: 1.15;
     }
 
     .game-info p {
@@ -259,9 +277,11 @@
       .game-card {
         grid-template-columns: 1fr;
       }
+
       .game-info {
         padding: 24px;
       }
+
       nav {
         display: none;
       }
@@ -269,7 +289,6 @@
   </style>
 </head>
 <body>
-
   <header>
     <a href="#" class="brand">
       <img src="logoMigames.jpg" alt="Logo M Migames" class="brand-icon" />
@@ -285,14 +304,43 @@
     <div class="video-frame">
       <video src="vinhetaMigames.mp4" autoplay muted loop playsinline controls></video>
     </div>
-    <p class="hero-tagline">Experiências originais em <span>IA & Terror</span></p>
+    <p class="hero-tagline">Experiências originais em <span>IA & Ação</span></p>
   </section>
 
   <section id="jogos" class="games-section">
     <h2 class="section-title">Jogos em <span>Destaque</span></h2>
 
     <div class="games-list">
-      <!-- JOGO 1: A CAVERNA -->
+      <!-- DESTAQUE #1: OPERAÇÃO HORIZONTE ZERO - MODERN OF WAR 4 -->
+      <article class="game-card featured-game">
+        <div class="game-cover">
+          <img src="capa_jogo_tiro.jpg" alt="Capa do jogo Operação Horizonte Zero - Modern of War 4" />
+        </div>
+        <div class="game-info">
+          <div class="badge-row">
+            <span class="badge badge-hot">🔥 Novo Destaque</span>
+            <span class="badge">FPS</span>
+            <span class="badge">Primeira Pessoa</span>
+            <span class="badge">Original Migames</span>
+          </div>
+          <h2>Operação Horizonte Zero<br />Modern of War 4</h2>
+          <p>
+            Entre em combate tático de alta intensidade em primeira pessoa. Com armamento moderno,
+            missões críticas em zonas hostis e ação ininterrupta, sua sobrevivência depende de
+            reflexos rápidos e estratégia precisa. Prepare-se para cruzar o horizonte.
+          </p>
+          <a
+            href="https://sites.google.com/view/operao-horizonte-zero-edio-esp/full-page-embed"
+            class="play-btn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ▶ Jogar Agora
+          </a>
+        </div>
+      </article>
+
+      <!-- JOGO 2: A CAVERNA -->
       <article class="game-card">
         <div class="game-cover">
           <img src="capa-a-caverna.jpg" alt="Capa do jogo A Caverna" />
@@ -308,18 +356,13 @@
             Explore corredores subterrâneos liminares em primeira pessoa sob a lente granulada de uma fita VHS.
             Sem mapa, sem saída óbvia — apenas o eco da caverna e a sensação constante de que você não está sozinho.
           </p>
-          <a
-            href="a-caverna.html"
-            class="play-btn"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href="a-caverna.html" class="play-btn" target="_blank" rel="noopener noreferrer">
             ▶ Jogar Agora
           </a>
         </div>
       </article>
 
-      <!-- JOGO 2: O PESADELO -->
+      <!-- JOGO 3: O PESADELO -->
       <article class="game-card">
         <div class="game-cover">
           <img src="capa-o-pesadelo.jpg" alt="Capa do jogo O Pesadelo" />
@@ -335,18 +378,13 @@
             Caminhe em primeira pessoa por um salão abissal cercado por colunas brancas que se perdem na escuridão.
             Com apenas uma lanterna, encontre a saída antes que o pesadelo tome conta.
           </p>
-          <a
-            href="o-pesadelo.html"
-            class="play-btn"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href="o-pesadelo.html" class="play-btn" target="_blank" rel="noopener noreferrer">
             ▶ Jogar Agora
           </a>
         </div>
       </article>
 
-      <!-- JOGO 3: NECTARSNAKE.IO -->
+      <!-- JOGO 4: NECTARSNAKE.IO -->
       <article class="game-card">
         <div class="game-cover">
           <img src="capa-snakeio.jpeg" alt="Capa do jogo NectarSnake.io" />
@@ -359,15 +397,10 @@
           </div>
           <h2>NectarSnake.io</h2>
           <p>
-            Entre em uma arena intensa de cobras lutando pela sobrevivência.
-            Colete néctar, elimine rivais e cresça sem parar — aqui, apenas o maior é o rei.
+            Entre em uma arena intensa de cobras lutando pela sobrevivência. Colete néctar, elimine rivais e cresça
+            sem parar — aqui, apenas o maior é o rei.
           </p>
-          <a
-            href="jogo-snakeio.html"
-           class="play-btn"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href="jogo-snakeio.html" class="play-btn" target="_blank" rel="noopener noreferrer">
             ▶ Jogar Agora
           </a>
         </div>
@@ -378,6 +411,8 @@
   <footer>
     © 2026 <strong>MIGAMES</strong> — Todos os direitos reservados.
   </footer>
+</body>
+</html>
 
 </body>
 </html>
